@@ -97,30 +97,6 @@
 
     </Target>
 
-    <!-- These dependencies are forced as DLL files, instead of implicit dependency (as Microsoft.AspNetCore.App.Ref). -->
-    <!-- TODO: Fix why ONLY (and not on all build environments that) the MS DLL dependencies for "child project" aren't transitively copied over to launcher project. -->
-    <Target Name="_NitroxFixMissingMicrosoftExtensionsDlls" AfterTargets="$(_NitroxMoveDependenciesToLibTaskName)">
-        <ItemGroup Condition="'$(Configuration)' == 'Debug'">
-            <_FilesToCopy Include="$(MSBuildProjectDirectory)\..\Nitrox.Server.Subnautica\bin\$(Configuration)\$(TargetFramework)\lib\Microsoft.Extensions.*.dll" />
-        </ItemGroup>
-        <ItemGroup Condition="'$(Configuration)' != 'Debug' AND '$(RuntimeIdentifier)' == ''">
-            <_FilesToCopy Include="$(MSBuildProjectDirectory)\..\Nitrox.Server.Subnautica\bin\Release\$(TargetFramework)\lib\Microsoft.Extensions.*.dll" />
-        </ItemGroup>
-        <ItemGroup Condition="'$(Configuration)' != 'Debug' AND '$(RuntimeIdentifier)' != ''">
-            <_FilesToCopy Include="$(MSBuildProjectDirectory)\..\Nitrox.Server.Subnautica\bin\Release\$(TargetFramework)\$(RuntimeIdentifier)\lib\Microsoft.Extensions.*.dll" />
-        </ItemGroup>
-
-        <Warning Text="Unable to find Microsoft.Extensions.* dll files from Nitrox.Server.Subnautica"
-               Condition="@(_FilesToCopy->Count()) == 0" />
-
-        <Copy SourceFiles="@(_FilesToCopy)"
-              DestinationFolder="$(MSBuildProjectDirectory)\$(OutputPath)\lib\"
-              OverwriteReadOnlyFiles="True"
-              Retries="3"
-              RetryDelayMilliseconds="100"
-              SkipUnchangedFiles="True" />
-    </Target>
-
     <ItemGroup>
         <Content Include="..\Nitrox.Assets.Subnautica\*.dll" LinkBase="lib\net472" CopyToOutputDirectory="PreserveNewest" Visible="false" />
         <Content Include="..\Nitrox.Assets.Subnautica\Resources\**" LinkBase="Resources" CopyToOutputDirectory="PreserveNewest" Visible="false" />

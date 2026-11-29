@@ -29,6 +29,18 @@
         </ItemGroup>
     </Target>
 
+    <!-- Weak references package another executable whose framework may differ from its parent's. -->
+    <Target Name="_NitroxIncludeRuntimeDependenciesAsContent"
+            BeforeTargets="_GetCopyToOutputDirectoryItemsFromThisProject"
+            DependsOnTargets="ResolveReferences"
+            Condition="'$(NitroxCopyRuntimeDependenciesAsContent)' == 'true'">
+        <ItemGroup>
+            <ContentWithTargetPath Include="@(ReferenceCopyLocalPaths)"
+                                   TargetPath="%(ReferenceCopyLocalPaths.DestinationSubDirectory)%(ReferenceCopyLocalPaths.Filename)%(ReferenceCopyLocalPaths.Extension)"
+                                   CopyToOutputDirectory="PreserveNewest" />
+        </ItemGroup>
+    </Target>
+
     <Target Name="_NitroxEmbedAssemblyInfo" AfterTargets="GetAssemblyAttributes" DependsOnTargets="PrepareForBuild;_CreateGitShortHashCacheFile">
         <PropertyGroup>
             <_GitShortHash Condition="'$(_GitShortHash)' == '' and Exists('$(_GitShortHashFilePath)')">$([System.IO.File]::ReadAllText('$(_GitShortHashFilePath)').Trim())</_GitShortHash>

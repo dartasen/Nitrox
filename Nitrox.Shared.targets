@@ -33,7 +33,7 @@
 
     <Target Name="_NitroxAfterBuild" AfterTargets="$(_NitroxBuildTaskName)" />
 
-    <Target Name="_NitroxBeforePublish" BeforeTargets="BeforePublish">
+    <Target Name="_NitroxBeforePublish" BeforeTargets="BeforePublish;PrepareForPublish">
         <Error Code="NX-001"
                Text="Nitrox does not support publishing"
                ContinueOnError="ErrorAndStop" />
