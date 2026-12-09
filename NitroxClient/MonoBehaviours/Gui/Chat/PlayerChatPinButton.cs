@@ -8,29 +8,22 @@ namespace NitroxClient.MonoBehaviours.Gui.Chat
     {
         private static PlayerChatManager playerChatManager;
 
-        private readonly Camera mainCamera = Camera.main;
-        private Vector2 chatSize;
-        private Vector4 screenBorder;
         private Vector2 offset;
         private bool drag;
-        private Canvas parentCanvas;
 
         private void Awake()
         {
             playerChatManager = PlayerChatManager.Instance;
-            chatSize = transform.parent.parent.GetComponent<RectTransform>().sizeDelta;
-            parentCanvas = GetComponentInParent<Canvas>();
         }
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            // Use the canvas reference resolution scaled by actual screen aspect ratio
-            RectTransform canvasRect = parentCanvas.GetComponent<RectTransform>();
-            Vector2 canvasSize = canvasRect.sizeDelta;
-            
-            offset = GetMouseWorldPosition(canvasSize) - (Vector2)playerChatManager.PlayerChatTransform.localPosition;
-            screenBorder = new Vector4(-(canvasSize.x - chatSize.x) / 2f, (canvasSize.x - chatSize.x) / 2f, -(canvasSize.y - chatSize.y) / 2f, (canvasSize.y - chatSize.y) / 2f);
+            if (!TryGetLocalMousePosition(eventData.pressEventCamera, out Vector2 mousePosition))
+            {
+                return;
+            }
 
+            offset = mousePosition - (Vector2)playerChatManager.PlayerChatTransform.localPosition;
             drag = true;
             PlayerChatInputField.FreezeTime = true;
         }
@@ -44,26 +37,32 @@ namespace NitroxClient.MonoBehaviours.Gui.Chat
 
         private void Update()
         {
-            if (drag)
+            if (drag && TryGetLocalMousePosition(GetCanvasCamera(), out Vector2 mousePosition))
             {
-                RectTransform canvasRect = parentCanvas.GetComponent<RectTransform>();
-                playerChatManager.PlayerChatTransform.localPosition = GetChatPosition(canvasRect.sizeDelta);
+                playerChatManager.PlayerChatTransform.localPosition = ClampToParent(mousePosition - offset);
             }
         }
 
-        private Vector2 GetMouseWorldPosition(Vector2 canvasSize)
+        // Converts the mouse into the chat parent's space, so any canvas scale or render mode works and no stale camera is cached.
+        private bool TryGetLocalMousePosition(Camera eventCamera, out Vector2 localPosition)
         {
-            Vector3 position = mainCamera.ScreenToViewportPoint(UnityEngine.Input.mousePosition);
-            position.x = (position.x - 0.5f) * canvasSize.x;
-            position.y = (position.y - 0.5f) * canvasSize.y;
-            return position;
+            RectTransform parent = (RectTransform)playerChatManager.PlayerChatTransform.parent;
+            return RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, UnityEngine.Input.mousePosition, eventCamera, out localPosition);
         }
 
-        private Vector2 GetChatPosition(Vector2 canvasSize)
+        private Camera GetCanvasCamera()
         {
-            Vector2 position = GetMouseWorldPosition(canvasSize) - offset;
-            position.x = Mathf.Clamp(position.x, screenBorder.x, screenBorder.y);
-            position.y = Mathf.Clamp(position.y, screenBorder.z, screenBorder.w);
+            Canvas canvas = playerChatManager.PlayerChatTransform.GetComponentInParent<Canvas>().rootCanvas;
+            return canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+        }
+
+        private Vector2 ClampToParent(Vector2 position)
+        {
+            RectTransform chat = (RectTransform)playerChatManager.PlayerChatTransform;
+            Rect bounds = ((RectTransform)chat.parent).rect;
+            Rect size = chat.rect;
+            position.x = Mathf.Clamp(position.x, bounds.xMin - size.xMin, bounds.xMax - size.xMax);
+            position.y = Mathf.Clamp(position.y, bounds.yMin - size.yMin, bounds.yMax - size.yMax);
             return position;
         }
     }

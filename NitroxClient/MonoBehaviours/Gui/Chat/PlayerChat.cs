@@ -5,9 +5,12 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Nitrox.Model.Packets;
 using NitroxClient.Communication.Abstract;
+using NitroxClient.Extensions;
 using NitroxClient.GameLogic.ChatUI;
 using NitroxClient.Unity.Helper;
+using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace NitroxClient.MonoBehaviours.Gui.Chat
@@ -22,9 +25,10 @@ namespace NitroxClient.MonoBehaviours.Gui.Chat
         private Image[] backgroundImages;
         private CanvasGroup canvasGroup;
         private Coroutine? fadeCoroutine;
-        private InputField inputField = null!;
-        private Text backgroundText = null!;
+        private TMP_InputField inputField = null!;
+        private TMP_Text backgroundText = null!;
         private GameObject logEntryPrefab;
+        private PlayerChatEmojiPicker? emojiPicker;
         private string lastInputText = "";
 
         private bool transparent;
@@ -37,7 +41,7 @@ namespace NitroxClient.MonoBehaviours.Gui.Chat
             set
             {
                 inputField.text = value;
-                inputField.caretPosition = value.Length;
+                inputField.stringPosition = value.Length;
             }
         }
 
@@ -61,6 +65,7 @@ namespace NitroxClient.MonoBehaviours.Gui.Chat
             {
                 return;
             }
+            emojiPicker?.CloseIfSelectionLost();
             if (string.IsNullOrWhiteSpace(InputText))
             {
                 AutoCompleteText = "";
@@ -80,7 +85,8 @@ namespace NitroxClient.MonoBehaviours.Gui.Chat
                 }
                 if (!string.IsNullOrWhiteSpace(AutoCompleteText))
                 {
-                    if (UnityEngine.Input.GetKeyDown(KeyCode.Tab) || (UnityEngine.Input.GetKeyDown(KeyCode.RightArrow) && inputField.caretPosition == InputText.Length))
+                    Keyboard keyboard = Keyboard.current;
+                    if (keyboard != null && (keyboard.tabKey.wasPressedThisFrame || (keyboard.rightArrowKey.wasPressedThisFrame && inputField.stringPosition == InputText.Length)))
                     {
                         InputText = AutoCompleteText;
                         AutoCompleteText = "";
@@ -97,18 +103,27 @@ namespace NitroxClient.MonoBehaviours.Gui.Chat
             logEntryPrefab.AddComponent<PlayerChatLogItem>();
             logEntryPrefab.SetActive(false);
 
-            GetComponentsInChildren<Button>()[0].onClick.AddListener(ToggleBackgroundTransparency);
-            GetComponentsInChildren<Button>()[1].gameObject.AddComponent<PlayerChatPinButton>();
+            transform.RequireTransform("Header/Opacity").GetComponent<Button>().onClick.AddListener(ToggleBackgroundTransparency);
+            transform.RequireGameObject("Header/Pin").AddComponent<PlayerChatPinButton>();
 
-            inputField = GetComponentInChildren<InputField>();
+            inputField = GetComponentInChildren<TMP_InputField>();
+            // Selecting all text on focus made the next keystroke wipe the message whenever the field got re-focused (#2925).
+            inputField.onFocusSelectAll = false;
             backgroundText = Instantiate(inputField.textComponent, inputField.textComponent.transform.parent);
             backgroundText.color = Color.gray;
             inputField.onValidateInput = OnValidateInput;
-            inputField.gameObject.AddComponent<PlayerChatInputField>().InputField = inputField;
-            inputField.GetComponentInChildren<Button>().onClick.AddListener(PlayerChatManager.Instance.SendMessage);
+            PlayerChatInputField inputTracker = inputField.gameObject.AddComponent<PlayerChatInputField>();
+            inputTracker.InputField = inputField;
+            transform.RequireTransform("Input/Send").GetComponent<Button>().onClick.AddListener(PlayerChatManager.Instance.SendMessage);
 
             // We pick any image that's inside the chat component to have all of their opacity lowered
             backgroundImages = transform.GetComponentsInChildren<Image>();
+
+            emojiPicker = new PlayerChatEmojiPicker(inputField,
+                transform.RequireTransform("Input/Emoji").GetComponent<Button>(),
+                transform.RequireTransform("EmojiPicker"),
+                () => base.Select(true), Select);
+            inputTracker.EmojiPicker = emojiPicker;
 
             yield return Yielders.WaitForEndOfFrame; //Needed so Select() works on initialization
             IsReady = true;
@@ -163,6 +178,7 @@ namespace NitroxClient.MonoBehaviours.Gui.Chat
 
         public void Hide()
         {
+            emojiPicker?.Close();
             // Stop any existing fade to prevent race condition
             if (fadeCoroutine != null)
             {
@@ -173,9 +189,18 @@ namespace NitroxClient.MonoBehaviours.Gui.Chat
 
         public void Select()
         {
+            emojiPicker?.Close();
             base.Select(true);
             inputField.Select();
             inputField.ActivateInputField();
+        }
+
+        public override void OnReselect(bool lockMovement) => base.OnReselect(lockMovement || emojiPicker?.IsOpen == true);
+
+        public override void OnDeselect()
+        {
+            emojiPicker?.Close();
+            base.OnDeselect();
         }
 
         private static string SanitizeMessage(string message)
