@@ -336,6 +336,10 @@ namespace NitroxClient.GameLogic
             return spawnedAsType.ContainsKey(id);
         }
 
+#if DEBUG
+        internal Type? FindSpawnedType(NitroxId id) => spawnedAsType.TryGetValue(id, out Type type) ? type : null;
+#endif
+
         public Type RequireEntityType(NitroxId id)
         {
             if (spawnedAsType.TryGetValue(id, out Type type))

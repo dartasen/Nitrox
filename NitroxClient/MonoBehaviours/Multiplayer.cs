@@ -20,6 +20,11 @@ using NitroxClient.Communication.Packets.Processors.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UWE;
+#if DEBUG
+using Nitrox.Model.DataStructures;
+using NitroxClient.Debuggers;
+using Stopwatch = System.Diagnostics.Stopwatch;
+#endif
 
 namespace NitroxClient.MonoBehaviours
 {
@@ -34,6 +39,14 @@ namespace NitroxClient.MonoBehaviours
         private IPacketSender packetSender;
         private ThrottledPacketSender throttledPacketSender;
         private GameLogic.Terrain terrain;
+
+#if DEBUG
+        internal OwnershipOverlayState OwnershipOverlay { get; private set; }
+        internal SessionId? OwnershipLocalSessionId => multiplayerSession.Reservation?.SessionId;
+        internal Func<SessionId, string?> FindOwnershipPlayerName { get; private set; }
+        internal Func<NitroxId, Type?> FindOwnershipEntityType { get; private set; }
+        internal Func<NitroxId, bool> IsLocallySimulated { get; private set; }
+#endif
 
         public bool InitialSyncCompleted { get; set; }
 
@@ -57,6 +70,13 @@ namespace NitroxClient.MonoBehaviours
             terrain = NitroxServiceLocator.LocateService<GameLogic.Terrain>();
             packetProcessorContext = new ClientProcessorContext(packetSender);
             processorInvoker = NitroxServiceLocator.LocateService<PacketProcessorsInvoker>();
+#if DEBUG
+            OwnershipOverlay = NitroxServiceLocator.LocateService<OwnershipOverlayState>();
+            PlayerManager players = NitroxServiceLocator.LocateService<PlayerManager>();
+            FindOwnershipPlayerName = id => players.TryFind(id, out RemotePlayer player) ? player.PlayerName : null;
+            FindOwnershipEntityType = NitroxServiceLocator.LocateService<Entities>().FindSpawnedType;
+            IsLocallySimulated = NitroxServiceLocator.LocateService<SimulationOwnership>().HasAnyLockType;
+#endif
 
             Main = this;
             DontDestroyOnLoad(gameObject);
@@ -141,13 +161,24 @@ namespace NitroxClient.MonoBehaviours
                     {
                         throw new Exception($"Failed to find packet processor for packet {packet.GetType()}");
                     }
+#if DEBUG
+                    try
+                    {
+                        context.OwnershipOverlay.Observe(packet, context.OwnershipLocalSessionId, context.FindOwnershipPlayerName, Stopwatch.GetTimestamp());
+                    }
+                    finally
+                    {
+                        processor.Execute(context.packetProcessorContext, packet).ContinueWithHandleError();
+                    }
+#else
                     processor.Execute(context.packetProcessorContext, packet).ContinueWithHandleError();
+#endif
                 }
                 catch (Exception ex)
                 {
                     Log.Error(ex, $"Error trying to process packet {packet}");
                 }
-            }, (processorInvoker, packetSender, packetProcessorContext));
+            }, this);
         }
 
         public IEnumerator StartSession()

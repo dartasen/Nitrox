@@ -44,7 +44,14 @@ namespace NitroxClient.GameLogic
         public void RequestSimulationLock(NitroxId id, SimulationLockType lockType)
         {
             SimulationOwnershipRequest ownershipRequest = new SimulationOwnershipRequest(multiplayerSession.Reservation.SessionId, id, lockType);
+#if DEBUG
+            if (packetSender.Send(ownershipRequest) && Multiplayer.Main)
+            {
+                Multiplayer.Main.OwnershipOverlay.ObserveRequest(ownershipRequest, System.Diagnostics.Stopwatch.GetTimestamp());
+            }
+#else
             packetSender.Send(ownershipRequest);
+#endif
         }
 
         public void RequestSimulationLock(LockRequestBase lockRequest)

@@ -60,6 +60,7 @@ namespace NitroxClient
                             .AsImplementedInterfaces()
                             .AsSelf()
                             .SingleInstance();
+            containerBuilder.RegisterType<OwnershipOverlayState>().InstancePerLifetimeScope();
 #endif
             containerBuilder.Register(c => new NitroxProtobufSerializer($"{nameof(Nitrox)}.{nameof(Nitrox.Model)}.dll"));
 
