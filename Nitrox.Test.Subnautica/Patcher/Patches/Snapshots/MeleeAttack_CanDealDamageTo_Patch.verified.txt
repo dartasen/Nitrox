@@ -1,0 +1,14 @@
+﻿Target: MeleeAttack::CanDealDamageTo(UnityEngine.GameObject)
+Delta: +4 instructions
+
+@@ hunk 1 @@
+  ldnull
+  call UnityEngine.Object::op_Inequality(UnityEngine.Object, UnityEngine.Object)
+  brtrue L19
++ ldarg.1
++ ldloc.s 7
++ call NitroxPatcher.Patches.Dynamic.MeleeAttack_CanDealDamageTo_Patch::IsValidTarget(UnityEngine.GameObject, UnityEngine.GameObject)
++ brtrue L19
+  ldc.i4.0
+  ret
+  [L17, L18, L19:] ldloc.s V_5 (int)

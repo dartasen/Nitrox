@@ -1,0 +1,11 @@
+﻿Target: Player+<TriggerInfectionRevealAsync>d__318::MoveNext()
+Delta: +1 instructions
+
+@@ hunk 1 @@
+  ldloc.1
+  ldfld Player::infectionRevealed
+  brtrue L2
++ call NitroxPatcher.Patches.Dynamic.Player_TriggerInfectionRevealAsync_Patch::SendInfectAnimationStartPacket()
+  ldloc.1
+  ldfld Player::armsController
+  ldc.r4 12f

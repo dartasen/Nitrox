@@ -1,0 +1,44 @@
+﻿Target: ErrorMessage::_AddMessage(string)
+Delta: 0 instructions
+
+@@ hunk 1 @@
+  ldc.i4.1
+  stfld ErrorMessage+_Message::num
+  ldloc.0
+- call PDA::get_time()
++ call UnityEngine.Time::get_unscaledTime()
+  ldarg.0
+  ldfld ErrorMessage::timeFlyIn
+  add
+
+@@ hunk 2 @@
+  [L1:] ldloc.0
+  ldfld ErrorMessage+_Message::entry
+  ldloc.0
+- call PDA::get_time()
++ call UnityEngine.Time::get_unscaledTime()
+  ldarg.0
+  ldfld ErrorMessage::timeDelay
+  add
+
+---
+
+Target: ErrorMessage::OnLateUpdate()
+Delta: 0 instructions
+
+@@ hunk 1 @@
+- call PDA::get_time()
++ call UnityEngine.Time::get_unscaledTime()
+  stloc.0
+  ldc.i4.0
+  stloc.s V_4 (int)
+
+@@ hunk 2 @@
+  ldarg.0
+  ldfld ErrorMessage::offsetY
+  ldloc.1
+- call PDA::get_deltaTime()
++ call UnityEngine.Time::get_unscaledDeltaTime()
+  mul
+  sub
+  stfld ErrorMessage::offsetY

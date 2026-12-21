@@ -1,0 +1,11 @@
+﻿Target: CyclopsDestructionEvent::DestroyCyclops()
+Delta: +3 instructions
+
+@@ hunk 1 @@
+  [L4:] ldloc.2
+  ldloc.s V_5 (string)
+  stfld Beacon::label
++ ldloc.2
++ ldarg.0
++ call NitroxPatcher.Patches.Dynamic.CyclopsDestructionEvent_DestroyCyclops_Patch::ManageBeacon(Beacon, CyclopsDestructionEvent)
+  [L2:] ret

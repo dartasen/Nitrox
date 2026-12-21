@@ -460,7 +460,7 @@ public sealed class PrefabDebugger : AbstractDebugger
         EnsurePreviewCamera();
         // The clone is never part of the game scene: it is isolated on PREVIEW_LAYER
         // and disabled except for the single camera render below.
-        previewObject = UnityEngine.Object.Instantiate(prefab, Vector3.zero, Quaternion.identity, false);
+        previewObject = EditorModifications.Instantiate(prefab, Vector3.zero, Quaternion.identity, false);
         previewObject.name = $"[Prefab preview] {prefab.name}";
         SetLayerRecursively(previewObject.transform, PREVIEW_LAYER);
         DisablePreviewBehaviours(previewObject);
@@ -711,7 +711,7 @@ public sealed class PrefabDebugger : AbstractDebugger
         }
         forward.Normalize();
         Vector3 position = Player.main.transform.position + forward * 4f;
-        GameObject spawnedObject = UnityEngine.Object.Instantiate(loadedPrefab, position, Quaternion.LookRotation(forward, Vector3.up), true);
+        GameObject spawnedObject = EditorModifications.Instantiate(loadedPrefab, position, Quaternion.LookRotation(forward, Vector3.up), true);
         spawnedObject.name = selectedClassId;
         spawnedObjects.Add(spawnedObject);
         statusMessage = $"Instantiated {selectedClassId}.";

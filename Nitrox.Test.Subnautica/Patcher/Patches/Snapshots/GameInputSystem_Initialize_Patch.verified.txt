@@ -1,0 +1,12 @@
+﻿Target: GameInputSystem::Initialize()
+Delta: +2 instructions
+
+@@ hunk 1 @@
+  ldc.r4 0.92f
+  callvirt UnityEngine.InputSystem.InputSettings::set_defaultDeadzoneMax(float)
+  ldarg.0
++ call NitroxPatcher.Patches.Persistent.GameInputSystem_Initialize_Patch::RegisterKeybindsActions(GameInputSystem)
++ ldarg.0
+  ldfld GameInputSystem::actionMapGameplay
+  callvirt UnityEngine.InputSystem.InputActionMap::Enable()
+  ldarg.0

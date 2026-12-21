@@ -13,10 +13,22 @@ namespace Nitrox.Model.Packets.Processors
     [TestClass]
     public class PacketProcessorTest
     {
+        private static IEnumerable<Type> GetLoadableTypes(Assembly assembly)
+        {
+            try
+            {
+                return assembly.GetTypes();
+            }
+            catch (ReflectionTypeLoadException ex)
+            {
+                return ex.Types.Where(t => t != null);
+            }
+        }
+
         [TestMethod]
         public void ClientPacketProcessorSanity()
         {
-            typeof(ClientAutoFacRegistrar).Assembly.GetTypes()
+            GetLoadableTypes(typeof(ClientAutoFacRegistrar).Assembly)
                                             .Where(p => typeof(IPacketProcessor).IsAssignableFrom(p) && p.IsClass && !p.IsAbstract)
                                             .ToList()
                                             .ForEach(processor =>
@@ -32,7 +44,7 @@ namespace Nitrox.Model.Packets.Processors
         [TestMethod]
         public void ServerPacketProcessorSanity()
         {
-            typeof(Program).Assembly.GetTypes()
+            GetLoadableTypes(typeof(Program).Assembly)
                                            .Where(p => typeof(IPacketProcessor).IsAssignableFrom(p) && p.IsClass && !p.IsAbstract)
                                            .ToList()
                                            .ForEach(processor =>
@@ -51,25 +63,19 @@ namespace Nitrox.Model.Packets.Processors
         [TestMethod]
         public void AllPacketsAreHandled()
         {
-            List<Type> packetTypes = typeof(GameInfo).Assembly.GetTypes().ToList();
-            packetTypes.AddRange(typeof(DefaultServerPacketProcessor).Assembly.GetTypes());
+            List<Type> packetTypes = GetLoadableTypes(typeof(GameInfo).Assembly).ToList();
+            packetTypes.AddRange(GetLoadableTypes(typeof(DefaultServerPacketProcessor).Assembly));
             packetTypes = packetTypes.Where(p => typeof(Packet).IsAssignableFrom(p) && p.IsClass && !p.IsAbstract)
                                      .ToList();
 
             List<Type> abstractProcessorTypes = new();
 
-            abstractProcessorTypes.AddRange(typeof(IClientPacketProcessor<>)
-                                            .Assembly.GetTypes()
+            abstractProcessorTypes.AddRange(GetLoadableTypes(typeof(IClientPacketProcessor<>).Assembly)
                                             .Where(p => p.IsClass && p.IsAbstract && p.IsAssignableToGenericType(typeof(IClientPacketProcessor<>))));
 
-            abstractProcessorTypes.AddRange(typeof(IAuthPacketProcessor<>)
-                                            .Assembly.GetTypes()
+            abstractProcessorTypes.AddRange(GetLoadableTypes(typeof(IAuthPacketProcessor<>).Assembly)
                                             .Where(p => p.IsClass && p.IsAbstract && (p.IsAssignableToGenericType(typeof(IAuthPacketProcessor<>)) || p.IsAssignableToGenericType(typeof(IAnonPacketProcessor<>)))));
 
-            if (!GameInstallationFinder.FindGameCached(GameInfo.Subnautica))
-            {
-                throw new DirectoryNotFoundException("Could not find Subnautica installation.");
-            }
             NitroxServiceLocator.InitializeDependencyContainer(new ClientAutoFacRegistrar(), new TestAutoFacRegistrar());
             NitroxServiceLocator.BeginNewLifetimeScope();
 

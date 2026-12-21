@@ -1,0 +1,13 @@
+﻿Target: Drillable::ManagedUpdate()
+Delta: +3 instructions
+
+@@ hunk 1 @@
+  callvirt StorageContainer::get_container()
+  ldloc.s V_6 (InventoryItem)
+  callvirt ItemsContainer::UnsafeAdd(InventoryItem)
++ ldarg.0
++ ldloc.s 4
++ call NitroxPatcher.Patches.Dynamic.Drillable_ManagedUpdate_Patch::Callback(Drillable, Pickupable)
+  ldloc.s V_4 (Pickupable)
+  callvirt Pickupable::PlayPickupSound()
+  [L10, L11:] ldloc.0

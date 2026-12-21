@@ -1,0 +1,13 @@
+﻿Target: RocketConstructor::StartRocketConstruction()
+Delta: +3 instructions
+
+@@ hunk 1 @@
+  ldfld RocketConstructor::rocket
+  callvirt Rocket::StartRocketConstruction()
+  stloc.2
++ ldarg.0
++ ldfld RocketConstructor::rocket
++ call NitroxPatcher.Patches.Dynamic.RocketConstructor_StartRocketConstruction_Patch::Callback(Rocket)
+  ldloc.0
+  call Story.ItemGoalTracker::OnConstruct(TechType)
+  ldarg.0

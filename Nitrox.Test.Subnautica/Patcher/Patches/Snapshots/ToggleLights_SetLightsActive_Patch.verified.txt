@@ -1,0 +1,42 @@
+﻿Target: ToggleLights::SetLightsActive(bool)
+Delta: 0 instructions
+
+@@ hunk 1 @@
+  callvirt UnityEngine.GameObject::get_transform()
+  callvirt UnityEngine.Transform::get_position()
+  ldc.r4 20f
+- call Utils::PlayEnvSound(FMOD_StudioEventEmitter, UnityEngine.Vector3, float)
++ call NitroxPatcher.Patches.Dynamic.ToggleLights_SetLightsActive_Patch::PlayEnvSound3D(FMOD_StudioEventEmitter, UnityEngine.Vector3, float)
+  [L4:] ldarg.0
+  ldfld ToggleLights::onSound
+  call UnityEngine.Object::op_Implicit(UnityEngine.Object)
+
+@@ hunk 2 @@
+  ldarg.0
+  call UnityEngine.Component::get_transform()
+  ldc.r4 20f
+- call Utils::PlayFMODAsset(FMODAsset, UnityEngine.Transform, float)
++ call NitroxPatcher.Patches.Dynamic.ToggleLights_SetLightsActive_Patch::PlayFMODAsset3D(FMODAsset, UnityEngine.Transform, float)
+  br L6
+  [L3:] ldarg.0
+  ldfld ToggleLights::lightsOffSound
+
+@@ hunk 3 @@
+  callvirt UnityEngine.GameObject::get_transform()
+  callvirt UnityEngine.Transform::get_position()
+  ldc.r4 20f
+- call Utils::PlayEnvSound(FMOD_StudioEventEmitter, UnityEngine.Vector3, float)
++ call NitroxPatcher.Patches.Dynamic.ToggleLights_SetLightsActive_Patch::PlayEnvSound3D(FMOD_StudioEventEmitter, UnityEngine.Vector3, float)
+  [L7:] ldarg.0
+  ldfld ToggleLights::offSound
+  call UnityEngine.Object::op_Implicit(UnityEngine.Object)
+
+@@ hunk 4 @@
+  ldarg.0
+  call UnityEngine.Component::get_transform()
+  ldc.r4 20f
+- call Utils::PlayFMODAsset(FMODAsset, UnityEngine.Transform, float)
++ call NitroxPatcher.Patches.Dynamic.ToggleLights_SetLightsActive_Patch::PlayFMODAsset3D(FMODAsset, UnityEngine.Transform, float)
+  [L2, L5, L6, L8:] ldarg.0
+  ldfld ToggleLights::lightsCallback
+  brfalse L9

@@ -1,0 +1,25 @@
+﻿Target: CoffeeVendingMachine::OnMachineUse(HandTargetEventData)
+Delta: +6 instructions
+
+@@ hunk 1 @@
+  ble.un L3
+  ldarg.0
+  ldfld CoffeeVendingMachine::vfxController
++ ldarg.0
+  ldc.i4.0
++ call NitroxPatcher.Patches.Dynamic.CoffeeVendingMachine_OnMachineUse_Patch::UseCoffeeMachine(CoffeeVendingMachine, Nitrox.Model.Subnautica.Packets.CoffeeMachineUse+CoffeeMachineSlot)
++ ldc.i4.0
+  callvirt VFXController::Play(int)
+  ldarg.0
+  ldfld CoffeeVendingMachine::waterSoundSlot1
+
+@@ hunk 2 @@
+  ble.un L4
+  ldarg.0
+  ldfld CoffeeVendingMachine::vfxController
++ ldarg.0
++ ldc.i4.1
++ call NitroxPatcher.Patches.Dynamic.CoffeeVendingMachine_OnMachineUse_Patch::UseCoffeeMachine(CoffeeVendingMachine, Nitrox.Model.Subnautica.Packets.CoffeeMachineUse+CoffeeMachineSlot)
+  ldc.i4.1
+  callvirt VFXController::Play(int)
+  ldarg.0

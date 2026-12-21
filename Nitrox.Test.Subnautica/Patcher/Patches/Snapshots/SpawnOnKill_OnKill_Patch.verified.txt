@@ -1,0 +1,13 @@
+﻿Target: SpawnOnKill::OnKill()
+Delta: +3 instructions
+
+@@ hunk 1 @@
+  call UnityEngine.Object::Instantiate<UnityEngine.GameObject>(UnityEngine.GameObject, UnityEngine.Vector3, UnityEngine.Quaternion)
+  stloc.0
+  ldarg.0
++ ldloc.0
++ call NitroxPatcher.Patches.Dynamic.SpawnOnKill_OnKill_Patch::Callback(SpawnOnKill, UnityEngine.GameObject)
++ ldarg.0
+  ldfld SpawnOnKill::randomPush
+  brfalse L0
+  ldloc.0

@@ -14,7 +14,6 @@
         <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
         <PackageVersion Include="Avalonia.Themes.Fluent2" Version="$(AvaloniaVersion)" />
         <PackageVersion Include="Avalonia" Version="$(AvaloniaVersion)" />
-        <PackageVersion Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" />
         <PackageVersion Include="Bogus" Version="35.6.5" />
         <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
         <PackageVersion Include="CompareNETObjects" Version="4.84.0" />
@@ -51,6 +50,7 @@
         <PackageVersion Include="Serilog.Sinks.Map" Version="2.0.0" />
         <PackageVersion Include="Serilog" Version="4.4.0" />
         <PackageVersion Include="ServiceScan.SourceGenerator" Version="3.2.2" />
+        <PackageVersion Include="Subnautica.GameLibs" Version="82304.0.0-r.0" />
         <PackageVersion Include="Svg.Controls.Skia.Avalonia" Version="12.2.0.1" />
         <PackageVersion Include="System.Buffers" Version="4.6.1" />
         <PackageVersion Include="System.ComponentModel" Version="4.3.0" />
@@ -61,6 +61,9 @@
         <PackageVersion Include="System.Runtime.CompilerServices.Unsafe" Version="6.1.2" />
         <PackageVersion Include="System.Text.Json" Version="$(NetSdkVersion)" />
         <PackageVersion Include="System.ValueTuple" Version="4.6.2" />
+        <PackageVersion Include="Unity.InputSystem" Version="1.5.0" />
+        <PackageVersion Include="UnityEngine.Modules" Version="2019.4.36" />
+        <PackageVersion Include="Verify.MSTest" Version="32.0.1" />
         <PackageVersion Include="Xaml.Behaviors.Avalonia" Version="12.2.0" />
         <PackageVersion Include="ZLogger" Version="2.6.2" />
     </ItemGroup>

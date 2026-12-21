@@ -1,0 +1,12 @@
+﻿Target: Drillable+<SpawnLootAsync>d__45::MoveNext()
+Delta: +2 instructions
+
+@@ hunk 1 @@
+  call UnityEngine.Random::Range(float, float)
+  call UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3, float)
+  callvirt UnityEngine.Rigidbody::AddTorque(UnityEngine.Vector3)
++ ldloc.3
++ call NitroxPatcher.Patches.Dynamic.Drillable_SpawnLootAsync_Patch::Callback(UnityEngine.GameObject)
+  ldloc.1
+  ldfld Drillable::lootPinataOnSpawn
+  brfalse L5

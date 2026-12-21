@@ -1,0 +1,13 @@
+﻿Target: SeaTreaderSounds::SpawnChunks(UnityEngine.Transform)
+Delta: +3 instructions
+
+@@ hunk 1 @@
+  ldloc.s V_5 (UnityEngine.Vector3)
+  callvirt UnityEngine.Transform::TransformPoint(UnityEngine.Vector3)
+  callvirt UnityEngine.Transform::set_position(UnityEngine.Vector3)
++ ldarg.0
++ ldloc.3
++ call NitroxPatcher.Patches.Dynamic.SeaTreaderSounds_SpawnChunks_Patch::BroadcastSeaTreaderSpawnedChunk(SeaTreaderSounds, UnityEngine.Transform)
+  ldloc.2
+  ldc.i4.1
+  add

@@ -1,0 +1,11 @@
+﻿Target: BreakableResource+<SpawnResourceFromPrefab>d__26::MoveNext()
+Delta: +2 instructions
+
+@@ hunk 1 @@
+  ldc.r4 0.1f
+  call UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3, float)
+  callvirt UnityEngine.Rigidbody::AddForce(UnityEngine.Vector3)
++ ldloc.1
++ call NitroxPatcher.Patches.Dynamic.BreakableResource_SpawnResourceFromPrefab_Patch::Callback(UnityEngine.GameObject)
+  ldc.i4.0
+  ret

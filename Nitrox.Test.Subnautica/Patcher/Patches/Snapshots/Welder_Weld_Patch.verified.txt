@@ -1,0 +1,13 @@
+﻿Target: Welder::Weld()
+Delta: +1 instructions
+
+@@ hunk 1 @@
+  ldfld Welder::activeWeldTarget
+  ldarg.0
+  ldfld Welder::healthPerWeld
+- callvirt LiveMixin::AddHealth(float)
++ ldarg.0
++ call NitroxPatcher.Patches.Dynamic.Welder_Weld_Patch::AddHealthOverride(LiveMixin, float, Welder)
+  ldc.r4 0f
+  cgt
+  brfalse L2

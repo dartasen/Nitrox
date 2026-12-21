@@ -1,0 +1,72 @@
+﻿Target: uGUI_SceneIntro+<IntroSequence>d__32::MoveNext()
+Delta: +8 instructions
+
+@@ hunk 1 @@
+  [L3:] ldarg.0
+  ldc.i4.m1
+  stfld uGUI_SceneIntro+<IntroSequence>d__32::<>1__state
+- [L13:] ldsfld LargeWorldStreamer::main
+- callvirt LargeWorldStreamer::IsWorldSettled()
++ [L13:] call NitroxPatcher.Patches.Dynamic.uGUI_SceneIntro_IntroSequence_Patch::IsWorldSettledAndInitialSyncCompleted()
+  brfalse L14
+  ldloc.1
+  ldfld uGUI_SceneIntro::mainText
+
+@@ hunk 2 @@
+  [L4:] ldarg.0
+  ldc.i4.m1
+  stfld uGUI_SceneIntro+<IntroSequence>d__32::<>1__state
+- [L15:] call GameInput::get_AnyKeyDown()
++ [L15:] call NitroxPatcher.Patches.Dynamic.uGUI_SceneIntro_IntroSequence_Patch::AnyKeyDownOrSubstitute()
+  brfalse L16
+  ldloc.1
+  ldc.i4.0
+
+@@ hunk 3 @@
+  stfld uGUI_SceneIntro+<IntroSequence>d__32::<>1__state
+  [L17:] ldloc.1
+  ldfld uGUI_SceneIntro::moveNext
++ ldloc.1
++ call NitroxPatcher.Patches.Dynamic.uGUI_SceneIntro_IntroSequence_Patch::IsRemoteCinematicReady(uGUI_SceneIntro)
++ and
+  brfalse L18
+  ldloc.1
+  ldfld uGUI_SceneIntro::emitter
+
+@@ hunk 4 @@
+  call MainMenuMusic::Stop()
+  ldsfld EscapePod::main
+  callvirt EscapePod::TriggerIntroCinematic()
++ call NitroxPatcher.Patches.Dynamic.uGUI_SceneIntro_IntroSequence_Patch::StartRemoteCinematic()
+  ldsfld uGUI_EscapePod::main
+  call Language::get_main()
+  ldstr "IntroEscapePod1Header"
+
+@@ hunk 5 @@
+  call UnityEngine.Color32::op_Implicit(UnityEngine.Color32)
+  callvirt uGUI_EscapePod::SetPower(string, UnityEngine.Color)
+  ldloc.1
+- call UnityEngine.Time::get_time()
++ call NitroxPatcher.Patches.Dynamic.uGUI_SceneIntro_IntroSequence_Patch::GetSkipTime()
+  stfld uGUI_SceneIntro::skipHintStartTime
+  ldloc.1
++ ldfld uGUI_SceneIntro::skipText
++ ldc.r4 0f
++ call TMProExtensions::SetAlpha(TMPro.TextMeshProUGUI, float)
++ ldloc.1
+  ldfld uGUI_SceneIntro::mainText
+  call Language::get_main()
+- ldstr "IntroUWEPresents"
++ ldstr "Nitrox_IntroUWEPresents"
+  callvirt Language::Get(string)
+  ldc.i4.1
+  callvirt uGUI_Text::SetText(string, bool)
+
+@@ hunk 6 @@
+  ldloc.1
+  ldc.i4.0
+  call uGUI_SceneIntro::Stop(bool)
++ call NitroxPatcher.Patches.Dynamic.uGUI_SceneIntro_IntroSequence_Patch::EndRemoteCinematic()
+  ldloc.1
+  ldloc.1
+  call uGUI_SceneIntro::ControlsHints()

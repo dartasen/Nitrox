@@ -15,6 +15,7 @@
   <Project Path="Nitrox.Model.Subnautica/Nitrox.Model.Subnautica.csproj" />
   <Project Path="Nitrox.Model/Nitrox.Model.csproj" />
   <Project Path="Nitrox.Server.Subnautica/Nitrox.Server.Subnautica.csproj" />
+  <Project Path="Nitrox.Test.Subnautica/Nitrox.Test.Subnautica.csproj" />
   <Project Path="Nitrox.Test/Nitrox.Test.csproj" />
   <Project Path="NitroxClient/NitroxClient.csproj" />
   <Project Path="NitroxPatcher/NitroxPatcher.csproj" />

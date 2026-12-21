@@ -1,0 +1,12 @@
+﻿Target: Player::OnKill(DamageType)
+Delta: 0 instructions
+
+@@ hunk 1 @@
+  ldfld Player::playerAnimator
+  ldstr "player_death"
+  callvirt UnityEngine.Animator::SetTrigger(string)
+- [L8, L9:] call GameModeUtils::IsPermadeath()
++ [L8, L9:] ldc.i4.0
+  brfalse L10
+  call SaveLoadManager::get_main()
+  call SaveLoadManager::get_main()

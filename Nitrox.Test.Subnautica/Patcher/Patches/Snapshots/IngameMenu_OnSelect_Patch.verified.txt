@@ -1,0 +1,10 @@
+﻿Target: IngameMenu::OnSelect(bool)
+Delta: -2 instructions
+
+@@ hunk 1 @@
+  call UWE.FreezeTime::Begin(UWE.FreezeTime+Id)
+  ldc.i4.0
+  call UWE.Utils::set_lockCursor(bool)
+- ldarg.0
+- call IngameMenu::UpdateButtons()
+  ret

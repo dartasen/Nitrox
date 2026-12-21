@@ -1,0 +1,11 @@
+﻿Target: Poop::Perform(Creature, float, float)
+Delta: +1 instructions
+
+@@ hunk 1 @@
+  ldfld Poop::recourceSpawnPoint
+  callvirt UnityEngine.Transform::get_rotation()
+  call UnityEngine.Object::Instantiate<UnityEngine.GameObject>(UnityEngine.GameObject, UnityEngine.Vector3, UnityEngine.Quaternion)
+- pop
++ ldarg.0
++ call NitroxPatcher.Patches.Dynamic.Poop_Perform_Patch::BroadcastPoop(UnityEngine.GameObject, Poop)
+  [L0, L1:] ret

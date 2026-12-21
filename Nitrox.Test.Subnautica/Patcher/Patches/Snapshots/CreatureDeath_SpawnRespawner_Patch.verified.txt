@@ -1,0 +1,10 @@
+﻿Target: CreatureDeath::SpawnRespawner()
+Delta: +2 instructions
+
+@@ hunk 1 @@
+  ldarg.0
+  ldc.i4.1
+  stfld CreatureDeath::hasSpawnedRespawner
++ ldloc.3
++ call NitroxPatcher.Patches.Dynamic.CreatureDeath_SpawnRespawner_Patch::BroadcastSpawnedRespawner(Respawn)
+  ret

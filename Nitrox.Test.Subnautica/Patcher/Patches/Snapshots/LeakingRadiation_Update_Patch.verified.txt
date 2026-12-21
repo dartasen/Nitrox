@@ -1,0 +1,12 @@
+﻿Target: LeakingRadiation::Update()
+Delta: 0 instructions
+
+@@ hunk 1 @@
+  ldarg.0
+  ldarg.0
+  ldfld LeakingRadiation::currentRadius
+- call UnityEngine.Time::get_deltaTime()
++ call NitroxPatcher.Patches.Dynamic.LeakingRadiation_Update_Patch::GetDeltaTime()
+  ldloc.0
+  mul
+  add

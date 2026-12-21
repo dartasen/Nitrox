@@ -1,0 +1,36 @@
+﻿Target: AttackCyclops::UpdateAggression()
+Delta: -23 instructions
+
+@@ hunk 1 @@
+  ldnull
+  call UnityEngine.Object::op_Equality(UnityEngine.Object, UnityEngine.Object)
+  brfalse L1
+- ldsfld Player::main
+- ldnull
+- call UnityEngine.Object::op_Inequality(UnityEngine.Object, UnityEngine.Object)
+- brfalse L2
+- ldsfld Player::main
+- callvirt Player::get_currentSub()
+- ldnull
+- call UnityEngine.Object::op_Inequality(UnityEngine.Object, UnityEngine.Object)
+- brfalse L3
+- ldsfld Player::main
+- callvirt Player::get_currentSub()
+- ldfld SubRoot::isCyclops
+- brfalse L4
+- ldsfld Player::main
+- callvirt Player::get_currentSub()
+- ldfld SubRoot::noiseManager
+- stloc.1
+- br L5
+- [L2, L3, L4:] ldarg.0
+- ldfld AttackCyclops::forcedNoiseManager
+- ldnull
+- call UnityEngine.Object::op_Inequality(UnityEngine.Object, UnityEngine.Object)
+- brfalse L6
+  ldarg.0
+- ldfld AttackCyclops::forcedNoiseManager
++ call NitroxPatcher.Patches.Dynamic.AttackCyclops_UpdateAggression_Patch::FindClosestCyclopsNoiseManagerIfAny(AttackCyclops)
+  stloc.1
+  [L1, L5, L6:] ldloc.2
+  ldnull

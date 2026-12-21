@@ -1,0 +1,43 @@
+﻿Target: Bullet::Update()
+Delta: +3 instructions
+
+@@ hunk 1 @@
+  ldfld Bullet::_energy
+  ldarg.0
+  ldfld Bullet::_consumption
+- call UnityEngine.Time::get_deltaTime()
++ call NitroxPatcher.Helper.TranspilerHelper::GetDeltaTime()
+  mul
+  sub
+  stfld Bullet::_energy
+
+@@ hunk 2 @@
+  stfld Bullet::_energy
+  [L1:] ldarg.0
+  call Bullet::get_currentSpeed()
+- call UnityEngine.Time::get_deltaTime()
++ call NitroxPatcher.Helper.TranspilerHelper::GetDeltaTime()
+  mul
+  stloc.0
+  ldarg.0
+
+@@ hunk 3 @@
+  ldarg.0
+  callvirt Bullet::OnMadeVisible()
+  [L2, L3:] ldarg.0
++ call NitroxPatcher.Patches.Dynamic.Bullet_Update_Patch::IsRemoteObject(Bullet)
++ brtrue.s L_new0
++ ldarg.0
+  call Bullet::get_tr()
+  callvirt UnityEngine.Transform::get_position()
+  ldarg.0
+
+@@ hunk 4 @@
+  callvirt Bullet::OnHit(UnityEngine.RaycastHit)
+  ldarg.0
+  callvirt Bullet::Deactivate()
+- [L4:] ldarg.0
++ [L4, L_new0:] ldarg.0
+  call Bullet::get_tr()
+  dup
+  callvirt UnityEngine.Transform::get_position()

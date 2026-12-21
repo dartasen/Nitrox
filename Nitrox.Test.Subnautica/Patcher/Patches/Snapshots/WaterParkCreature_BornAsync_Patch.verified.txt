@@ -1,0 +1,23 @@
+﻿Target: WaterParkCreature+<BornAsync>d__26::MoveNext()
+Delta: +6 instructions
+
+@@ hunk 1 @@
+  ldfld WaterParkCreature+<BornAsync>d__26::creaturePrefabReference
+  brfalse L2
+  ldarg.0
++ ldfld WaterParkCreature+<BornAsync>d__26::waterPark
++ call NitroxPatcher.Patches.Dynamic.WaterParkCreature_BornAsync_Patch::CanBeBorn(WaterPark)
++ brfalse L2
++ ldarg.0
+  ldfld WaterParkCreature+<BornAsync>d__26::creaturePrefabReference
+  callvirt UnityEngine.AddressableAssets.AssetReference::RuntimeKeyIsValid()
+  brtrue L3
+
+@@ hunk 2 @@
+  ldfld WaterParkCreature+<BornAsync>d__26::waterPark
+  ldloc.3
+  callvirt WaterPark::AddItem(Pickupable)
++ ldloc.3
++ call NitroxPatcher.Patches.Dynamic.WaterParkCreature_BornAsync_Patch::Callback(Pickupable)
+  ldc.i4.0
+  ret

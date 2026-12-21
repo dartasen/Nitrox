@@ -1,0 +1,10 @@
+﻿Target: PipeSurfaceFloater::FixedUpdate()
+Delta: +2 instructions
+
+@@ hunk 1 @@
+  ldarg.0
+  ldc.i4.1
+  stfld PipeSurfaceFloater::deployed
++ ldarg.0
++ call NitroxPatcher.Patches.Dynamic.PipeSurfaceFloater_FixedUpdate_Patch::StopWatching(PipeSurfaceFloater)
+  [L4, L5:] ret

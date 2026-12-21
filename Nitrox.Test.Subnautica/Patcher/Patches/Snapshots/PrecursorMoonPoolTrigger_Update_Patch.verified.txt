@@ -1,0 +1,13 @@
+﻿Target: PrecursorMoonPoolTrigger::Update()
+Delta: +3 instructions
+
+@@ hunk 1 @@
+  cgt
+  stloc.s V_5 (bool)
+  ldloc.3
++ ldloc.s 5
++ call NitroxPatcher.Patches.Dynamic.PrecursorMoonPoolTrigger_Update_Patch::BroadcastVehicleUpdate(Vehicle, bool)
++ ldloc.3
+  ldloc.s V_5 (bool)
+  stfld Vehicle::precursorOutOfWater
+  [L2, L4:] ldloca.s V_2 (System.Collections.Generic.HashSet<Vehicle>+Enumerator)

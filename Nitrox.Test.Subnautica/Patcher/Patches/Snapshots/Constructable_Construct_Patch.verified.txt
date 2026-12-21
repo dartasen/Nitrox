@@ -1,0 +1,13 @@
+﻿Target: Constructable::Construct()
+Delta: +3 instructions
+
+@@ hunk 1 @@
+  [L1, L2, L3:] ldarg.0
+  call Constructable::UpdateMaterial()
+  ldarg.0
++ ldc.i4.1
++ call NitroxPatcher.Patches.Dynamic.Constructable_Construct_Patch::ConstructionAmountModified(Constructable, bool)
++ ldarg.0
+  ldfld Constructable::constructedAmount
+  ldc.r4 1f
+  blt.un L4

@@ -1,0 +1,31 @@
+﻿Target: SeaDragonMeleeAttack::OnTouchFront(UnityEngine.Collider)
+Delta: +9 instructions
+
+@@ hunk 1 @@
+  ldarg.0
+  call UnityEngine.Time::get_time()
+  stfld MeleeAttack::timeLastBite
++ ldarg.0
++ ldloc.0
++ call NitroxPatcher.Patches.Dynamic.SeaDragonMeleeAttack_OnTouchFront_Patch::BroadcastSeaDragonAttackTarget(SeaDragonMeleeAttack, UnityEngine.GameObject)
+  ret
+  [L6:] ldloc.0
+  call CreatureData::GetBehaviourType(UnityEngine.GameObject)
+
+@@ hunk 2 @@
+  call UnityEngine.Component::get_gameObject()
+  callvirt LiveMixin::TakeDamage(float, UnityEngine.Vector3, DamageType, UnityEngine.GameObject)
+  pop
++ ldarg.0
++ ldloc.0
++ call NitroxPatcher.Patches.Dynamic.SeaDragonMeleeAttack_OnTouchFront_Patch::BroadcastSeaDragonAttackTarget(SeaDragonMeleeAttack, UnityEngine.GameObject)
+  br L17
+  [L12:] ldloc.0
+  callvirt UnityEngine.GameObject::GetComponent<Exosuit>()
+  stloc.s V_6 (Exosuit)
++ ldarg.0
++ ldloc.0
++ call NitroxPatcher.Patches.Dynamic.SeaDragonMeleeAttack_OnTouchFront_Patch::BroadcastSeaDragonAttackRemotePlayer(SeaDragonMeleeAttack, UnityEngine.GameObject)
+  ldloc.s V_6 (Exosuit)
+  ldnull
+  call UnityEngine.Object::op_Inequality(UnityEngine.Object, UnityEngine.Object)

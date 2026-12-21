@@ -1,0 +1,12 @@
+﻿Target: SeaDragonMeleeAttack::SwatAttack(UnityEngine.GameObject, bool)
+Delta: +4 instructions
+
+@@ hunk 1 @@
+  callvirt UnityEngine.GameObject::get_transform()
+  ldc.r4 20f
+  call Utils::PlayFMODAsset(FMODAsset, UnityEngine.Transform, float)
++ ldarg.0
++ ldarg.1
++ ldarg.2
++ call NitroxPatcher.Patches.Dynamic.SeaDragonMeleeAttack_SwatAttack_Patch::BroadcastSwatAttack(SeaDragonMeleeAttack, UnityEngine.GameObject, bool)
+  [L5, L6, L7, L10:] ret

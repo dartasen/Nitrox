@@ -1,0 +1,22 @@
+﻿Target: CreatureDeath+<OnKillAsync>d__20::MoveNext()
+Delta: +5 instructions
+
+@@ hunk 1 @@
+  ldloc.1
+  call UnityEngine.Component::get_gameObject()
+  call UnityEngine.Object::Destroy(UnityEngine.Object)
++ ldloc.1
++ ldloc.2
++ call NitroxPatcher.Patches.Dynamic.CreatureDeath_OnKillAsync_Patch::BroadcastCookedSpawned(CreatureDeath, UnityEngine.GameObject)
+  ldarg.0
+  ldnull
+  stfld CreatureDeath+<OnKillAsync>d__20::<result>5__2
+
+@@ hunk 2 @@
+  callvirt EcoTarget::SetTargetType(EcoTargetType)
+  ldloc.1
+  call CreatureDeath::SyncFixedUpdatingState()
++ ldloc.1
++ call NitroxPatcher.Patches.Dynamic.CreatureDeath_OnKillAsync_Patch::BroadcastRemoveCorpse(CreatureDeath)
+  ldc.i4.0
+  ret

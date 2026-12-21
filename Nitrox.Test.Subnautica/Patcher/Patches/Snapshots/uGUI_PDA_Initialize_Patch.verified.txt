@@ -1,0 +1,12 @@
+﻿Target: uGUI_PDA::Initialize()
+Delta: +2 instructions
+
+@@ hunk 1 @@
+  callvirt System.Collections.Generic.Dictionary<PDATab, uGUI_PDATab>::Add(PDATab, uGUI_PDATab)
+  stfld uGUI_PDA::tabs
+  ldarg.0
++ call NitroxPatcher.Patches.Dynamic.uGUI_PDA_Initialize_Patch::InjectNitroxTabs(uGUI_PDA)
++ ldarg.0
+  ldfld uGUI_PDA::tabs
+  callvirt System.Collections.Generic.Dictionary<PDATab, uGUI_PDATab>::GetEnumerator()
+  stloc.0

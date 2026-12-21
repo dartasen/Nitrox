@@ -1,0 +1,15 @@
+﻿Target: GrowingPlant+<SpawnGrownModelAsync>d__28::MoveNext()
+Delta: -1 instructions
+
+@@ hunk 1 @@
+  ldloc.1
+  ldfld GrowingPlant::seed
+  callvirt GrownPlant::set_seed(Plantable)
+- ldstr "OnGrown"
+- ldc.i4.1
+- callvirt UnityEngine.Component::SendMessage(string, UnityEngine.SendMessageOptions)
++ ldloc.1
++ call NitroxPatcher.Patches.Dynamic.GrowingPlant_SpawnGrownModelAsync_Patch::OnGrown(GrownPlant, GrowingPlant)
+  ldloc.1
+  ldfld GrowingPlant::seed
+  ldnull

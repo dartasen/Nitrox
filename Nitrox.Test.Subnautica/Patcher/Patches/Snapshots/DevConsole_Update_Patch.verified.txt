@@ -1,0 +1,12 @@
+﻿Target: DevConsole::Update()
+Delta: 0 instructions
+
+@@ hunk 1 @@
+  ldfld DevConsole::state
+  brtrue L12
+  ldarg.0
+- ldc.i4.1
++ call NitroxPatcher.Patches.Dynamic.DevConsole_Update_Patch::ShouldEnableConsole()
+  call DevConsole::SetState(bool)
+  [L7, L9, L11, L12:] ldc.i4.s 27
+  call UnityEngine.Input::GetKeyDown(UnityEngine.KeyCode)

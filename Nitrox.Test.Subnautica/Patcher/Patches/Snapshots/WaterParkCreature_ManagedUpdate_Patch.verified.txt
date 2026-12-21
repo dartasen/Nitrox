@@ -1,0 +1,12 @@
+﻿Target: WaterParkCreature::ManagedUpdate()
+Delta: +2 instructions
+
+@@ hunk 1 @@
+  ldnull
+  call WaterParkItem::SetWaterPark(WaterPark)
+  ldarg.0
++ call NitroxPatcher.Patches.Dynamic.WaterParkCreature_ManagedUpdate_Patch::CreatureDestroyedCallback(WaterParkCreature)
++ ldarg.0
+  call UnityEngine.Component::get_gameObject()
+  call UnityEngine.Object::Destroy(UnityEngine.Object)
+  ret

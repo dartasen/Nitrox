@@ -1,0 +1,12 @@
+﻿Target: StasisSphere::LateUpdate()
+Delta: 0 instructions
+
+@@ hunk 1 @@
+  ldarg.0
+  ldarg.0
+  ldfld StasisSphere::fieldEnergy
+- call UnityEngine.Time::get_deltaTime()
++ call NitroxPatcher.Helper.TranspilerHelper::GetDeltaTime()
+  ldarg.0
+  ldfld StasisSphere::time
+  div

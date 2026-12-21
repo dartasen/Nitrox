@@ -1,0 +1,12 @@
+﻿Target: SeaTreader::UpdatePath(bool&)
+Delta: 0 instructions
+
+@@ hunk 1 @@
+  ldarg.0
+  ldarg.0
+  ldfld SeaTreader::grazingTimeLeft
+- call UnityEngine.Time::get_deltaTime()
++ call NitroxPatcher.Helper.TranspilerHelper::GetDeltaTime()
+  sub
+  stfld SeaTreader::grazingTimeLeft
+  ldarg.0

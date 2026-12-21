@@ -1,0 +1,12 @@
+﻿Target: ConstructableBase::SetState(bool, bool)
+Delta: +2 instructions
+
+@@ hunk 1 @@
+  ldloc.s V_9 (UnityEngine.GameObject)
+  call Builder::CanDestroyObject(UnityEngine.GameObject)
+  brfalse L5
++ ldloc.s 9
++ call NitroxPatcher.Patches.Dynamic.ConstructableBase_SetState_Patch::BeforeDestroy(UnityEngine.GameObject)
+  ldloc.s V_9 (UnityEngine.GameObject)
+  call UnityEngine.Object::Destroy(UnityEngine.Object)
+  [L5:] ldloc.s V_7 (int)

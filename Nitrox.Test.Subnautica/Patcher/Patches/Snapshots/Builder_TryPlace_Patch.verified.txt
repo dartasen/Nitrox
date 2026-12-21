@@ -1,0 +1,22 @@
+﻿Target: Builder::TryPlace()
+Delta: +4 instructions
+
+@@ hunk 1 @@
+  ldc.i4.1
+  callvirt Constructable::SetState(bool, bool)
+  pop
++ ldloc.0
++ call NitroxPatcher.Patches.Dynamic.Builder_TryPlace_Patch::GhostCreated(Constructable)
+  br L4
+  [L2:] ldsfld Builder::prefab
+  call UnityEngine.Object::Instantiate<UnityEngine.GameObject>(UnityEngine.GameObject)
+
+@@ hunk 2 @@
+  ldloc.s V_4 (bool)
+  or
+  callvirt Constructable::SetIsInside(bool)
++ ldloc.s 6
++ call NitroxPatcher.Patches.Dynamic.Builder_TryPlace_Patch::GhostCreated(Constructable)
+  ldloc.2
+  ldloc.s V_5 (SubRoot)
+  call SkyEnvironmentChanged::Send(UnityEngine.GameObject, UnityEngine.Component)

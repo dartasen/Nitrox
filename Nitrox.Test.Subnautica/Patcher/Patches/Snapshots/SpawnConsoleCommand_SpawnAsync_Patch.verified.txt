@@ -1,0 +1,12 @@
+﻿Target: SpawnConsoleCommand+<SpawnAsync>d__2::MoveNext()
+Delta: +2 instructions
+
+@@ hunk 1 @@
+  cgt
+  call Utils::CreatePrefab(UnityEngine.GameObject, float, bool)
+  dup
++ call NitroxPatcher.Patches.Dynamic.SpawnConsoleCommand_SpawnAsync_Patch::Callback(UnityEngine.GameObject)
++ dup
+  call LargeWorldEntity::Register(UnityEngine.GameObject)
+  dup
+  ldarg.0

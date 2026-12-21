@@ -1,0 +1,12 @@
+﻿Target: Trashcan::Update()
+Delta: +4 instructions
+
+@@ hunk 1 @@
+  ldloc.1
+  callvirt UnityEngine.Component::get_gameObject()
+  call UnityEngine.Object::Destroy(UnityEngine.Object)
++ ldarg.0
++ ldloc.1
++ callvirt UnityEngine.Component::get_gameObject()
++ call NitroxPatcher.Patches.Dynamic.Trashcan_Update_Patch::BroadcastDeletion(Trashcan, UnityEngine.GameObject)
+  [L0, L1, L6, L7, L8:] ret

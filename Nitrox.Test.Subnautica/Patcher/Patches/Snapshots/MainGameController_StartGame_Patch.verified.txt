@@ -1,0 +1,11 @@
+﻿Target: MainGameController+<StartGame>d__6::MoveNext()
+Delta: +1 instructions
+
+@@ hunk 1 @@
+  ldarg.0
+  ldfld MainGameController+<StartGame>d__6::<waitItem>5__2
+  call WaitScreen::Remove(WaitScreen+IWaitItem)
++ call NitroxClient.MonoBehaviours.Multiplayer::SubnauticaLoadingCompleted()
+  ldarg.0
+  ldfld MainGameController+<StartGame>d__6::<playIntro>5__3
+  brfalse L25

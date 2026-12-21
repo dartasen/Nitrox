@@ -1,0 +1,13 @@
+﻿Target: PrecursorDoorMotorModeSetter::OnTriggerEnter(UnityEngine.Collider)
+Delta: +3 instructions
+
+@@ hunk 1 @@
+  call UWE.Utils::GetComponentInHierarchy<Exosuit>(UnityEngine.GameObject)
+  stloc.2
+  ldloc.2
++ ldarg.0
++ call NitroxPatcher.Patches.Dynamic.PrecursorDoorMotorModeSetter_OnTriggerEnter_Patch::BroadcastExosuitUpdate(Exosuit, PrecursorDoorMotorModeSetter)
++ ldloc.2
+  call UnityEngine.Object::op_Implicit(UnityEngine.Object)
+  brfalse L9
+  ldarg.0

@@ -1,0 +1,74 @@
+﻿Target: EnergyMixin+<SpawnDefaultAsync>d__39::MoveNext()
+Delta: -64 instructions
+
+@@ hunk 1 @@
+  ldarg.0
+- ldfld EnergyMixin+<SpawnDefaultAsync>d__39::<>1__state
+- stloc.0
+- ldarg.0
+- ldfld EnergyMixin+<SpawnDefaultAsync>d__39::<>4__this
+- stloc.1
+- ldloc.0
+- brfalse L0
+- ldloc.0
+- ldc.i4.1
+- beq L1
+- ldc.i4.0
+- ret
+- [L0:] ldarg.0
+- ldc.i4.m1
+- stfld EnergyMixin+<SpawnDefaultAsync>d__39::<>1__state
+- ldloc.1
+- call EnergyMixin::Initialize()
+- ldloc.1
+- call EnergyMixin::RestoreBattery()
+- ldarg.0
+  ldfld EnergyMixin+<SpawnDefaultAsync>d__39::result
+  ldc.i4.0
+  callvirt TaskResult<bool>::Set(bool)
+- ldloc.1
+- ldfld EnergyMixin::battery
+- brtrue L2
+- ldloc.1
+- ldfld EnergyMixin::defaultBattery
+- brfalse L3
+- ldloc.1
+  ldc.i4.0
+- stfld EnergyMixin::allowedToPlaySounds
+- ldarg.0
+- newobj TaskResult<InventoryItem>::.ctor()
+- stfld EnergyMixin+<SpawnDefaultAsync>d__39::<inventoryItemResult>5__2
+- ldarg.0
+- ldloc.1
+- ldloc.1
+- ldfld EnergyMixin::defaultBattery
+- ldarg.0
+- ldfld EnergyMixin+<SpawnDefaultAsync>d__39::normalizedCharge
+- ldarg.0
+- ldfld EnergyMixin+<SpawnDefaultAsync>d__39::<inventoryItemResult>5__2
+- call EnergyMixin::SetBatteryAsync(TechType, float, TaskResult<InventoryItem>)
+- stfld EnergyMixin+<SpawnDefaultAsync>d__39::<>2__current
+- ldarg.0
+- ldc.i4.1
+- stfld EnergyMixin+<SpawnDefaultAsync>d__39::<>1__state
+- ldc.i4.1
+- ret
+- [L1:] ldarg.0
+- ldc.i4.m1
+- stfld EnergyMixin+<SpawnDefaultAsync>d__39::<>1__state
+- ldarg.0
+- ldfld EnergyMixin+<SpawnDefaultAsync>d__39::<inventoryItemResult>5__2
+- callvirt TaskResult<InventoryItem>::Get()
+- brfalse L4
+- ldarg.0
+- ldfld EnergyMixin+<SpawnDefaultAsync>d__39::result
+- ldc.i4.1
+- callvirt TaskResult<bool>::Set(bool)
+- [L4:] ldloc.1
+- ldc.i4.1
+- stfld EnergyMixin::allowedToPlaySounds
+- ldarg.0
+- ldnull
+- stfld EnergyMixin+<SpawnDefaultAsync>d__39::<inventoryItemResult>5__2
+- [L2, L3:] ldc.i4.0
+  ret

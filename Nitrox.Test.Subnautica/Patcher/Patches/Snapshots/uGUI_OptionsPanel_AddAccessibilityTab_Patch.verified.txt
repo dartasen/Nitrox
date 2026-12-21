@@ -1,0 +1,20 @@
+﻿Target: uGUI_OptionsPanel::AddAccessibilityTab()
+Delta: -10 instructions
+
+@@ hunk 1 @@
+  pop
+  ldarg.0
+  ldloc.0
+- ldstr "PDAPause"
+- ldsfld MiscSettings::pdaPause
+- ldarg.0
+- ldftn uGUI_OptionsPanel::OnPDAPauseChanged(bool)
+- newobj UnityEngine.Events.UnityAction<bool>::.ctor(object, System.IntPtr)
+- ldnull
+- call uGUI_TabbedControlsPanel::AddToggleOption(int, string, bool, UnityEngine.Events.UnityAction<bool>, string)
+- pop
+- ldarg.0
+- ldloc.0
+  ldstr "Flashes"
+  ldsfld MiscSettings::flashes
+  ldarg.0

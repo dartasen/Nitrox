@@ -1,0 +1,20 @@
+﻿Target: CellManager::TryLoadCacheBatchCells(BatchCells)
+Delta: +4 instructions
+
+@@ hunk 1 @@
+  ldfld BatchCells::batch
+  call CellManager::GetCacheBatchCellsPath(string, Int3)
+  stloc.0
+- ldarg.0
++ callvirt NitroxClient.MonoBehaviours.Multiplayer::get_Active()
++ brfalse L_new0
++ ldstr ""
++ br L_new1
++ [L_new0:] ldarg.0
+  ldfld CellManager::streamer
+  callvirt LargeWorldStreamer::get_pathPrefix()
+- ldarg.1
++ [L_new1:] ldarg.1
+  ldfld BatchCells::batch
+  call CellManager::GetCacheBatchCellsPath(string, Int3)
+  stloc.1

@@ -1,0 +1,33 @@
+﻿Target: CyclopsDestructionEvent+<SpawnLootAsync>d__25::MoveNext()
+Delta: +7 instructions
+
+@@ hunk 1 @@
+  ldfld CyclopsDestructionEvent+<SpawnLootAsync>d__25::<>4__this
+  stloc.1
+  ldloc.0
++ call NitroxPatcher.Patches.Dynamic.CyclopsDestructionEvent_SpawnLootAsync_Patch::TrampolineCallback(int)
+  switch [L0, L1, L2, L3]
+  ldc.i4.0
+  ret
+
+@@ hunk 2 @@
+  call UnityEngine.Vector3::op_Addition(UnityEngine.Vector3, UnityEngine.Vector3)
+  call UnityEngine.Random::get_rotation()
+  call UnityEngine.Object::Instantiate<UnityEngine.GameObject>(UnityEngine.GameObject, UnityEngine.Vector3, UnityEngine.Quaternion)
++ dup
++ ldloc.1
++ call NitroxPatcher.Patches.Dynamic.CyclopsDestructionEvent_SpawnLootAsync_Patch::SpawnObjectCallback(UnityEngine.GameObject, CyclopsDestructionEvent)
+  callvirt UnityEngine.GameObject::GetComponent<UnityEngine.Rigidbody>()
+  ldc.i4.0
+  call UWE.Utils::SetIsKinematic(UnityEngine.Rigidbody, bool)
+
+@@ hunk 3 @@
+  call UnityEngine.Vector3::op_Addition(UnityEngine.Vector3, UnityEngine.Vector3)
+  call UnityEngine.Random::get_rotation()
+  call UnityEngine.Object::Instantiate<UnityEngine.GameObject>(UnityEngine.GameObject, UnityEngine.Vector3, UnityEngine.Quaternion)
++ dup
++ ldloc.1
++ call NitroxPatcher.Patches.Dynamic.CyclopsDestructionEvent_SpawnLootAsync_Patch::SpawnObjectCallback(UnityEngine.GameObject, CyclopsDestructionEvent)
+  callvirt UnityEngine.GameObject::GetComponent<UnityEngine.Rigidbody>()
+  ldc.i4.0
+  call UWE.Utils::SetIsKinematic(UnityEngine.Rigidbody, bool)

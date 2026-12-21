@@ -1,0 +1,13 @@
+﻿Target: uGUI_PDA::SetTabs(System.Collections.Generic.List<PDATab>)
+Delta: +3 instructions
+
+@@ hunk 1 @@
+  ldloc.0
+  blt L3
+  ldarg.0
++ ldloc.1
++ call NitroxPatcher.Patches.Dynamic.uGUI_PDA_SetTabs_Patch::SetupNitroxIcons(uGUI_PDA, UnityEngine.Sprite[])
++ ldarg.0
+  ldfld uGUI_PDA::toolbar
+  ldarg.0
+  ldloc.1

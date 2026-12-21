@@ -13,6 +13,7 @@ public class PacketsSerializableTest
     [TestMethod]
     public void InitSerializerTest()
     {
+        _ = typeof(SubnauticaInGameLogger).Assembly;
         Packet.InitSerializer();
     }
 

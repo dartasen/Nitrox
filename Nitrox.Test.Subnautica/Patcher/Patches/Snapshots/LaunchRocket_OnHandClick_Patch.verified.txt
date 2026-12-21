@@ -1,0 +1,19 @@
+﻿Target: LaunchRocket::OnHandClick(GUIHand)
+Delta: -8 instructions
+
+@@ hunk 1 @@
+  callvirt PDANotification::Play()
+  ret
+  [L2, L3:] call LaunchRocket::SetLaunchStarted()
+- call PlayerTimeCapsule::get_main()
+- ldnull
+- callvirt PlayerTimeCapsule::Submit(PlayerTimeCapsule+SubmitResultListener)
+  ldarg.0
+- ldarg.0
+- call LaunchRocket::StartEndCinematic()
+- call UnityEngine.MonoBehaviour::StartCoroutine(System.Collections.IEnumerator)
+- pop
+- ldsfld HandReticle::main
+- callvirt HandReticle::RequestCrosshairHide()
++ call NitroxPatcher.Patches.Dynamic.LaunchRocket_OnHandClick_Patch::BroadcastRocketLaunch(LaunchRocket)
+  ret

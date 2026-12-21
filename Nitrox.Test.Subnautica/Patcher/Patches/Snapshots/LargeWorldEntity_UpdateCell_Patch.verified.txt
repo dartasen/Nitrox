@@ -1,0 +1,13 @@
+﻿Target: LargeWorldEntity::UpdateCell(LargeWorldStreamer)
+Delta: +1 instructions
+
+@@ hunk 1 @@
+  ldfld LargeWorldStreamer::cellManager
+  ldarg.0
+  callvirt CellManager::RegisterEntity(LargeWorldEntity)
+- pop
++ ldarg.0
++ call NitroxPatcher.Patches.Dynamic.LargeWorldEntity_UpdateCell_Patch::EntityUpdated(bool, LargeWorldEntity)
+  [L0, L1:] ldarg.1
+  callvirt LargeWorldStreamer::GetDisableFarColliders()
+  brfalse L2

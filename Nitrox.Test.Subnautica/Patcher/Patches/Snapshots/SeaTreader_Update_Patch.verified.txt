@@ -1,0 +1,12 @@
+﻿Target: SeaTreader::Update()
+Delta: 0 instructions
+
+@@ hunk 1 @@
+  ldfld SeaTreader::prevMoveSpeed
+  ldloc.3
+  ldc.r4 1f
+- call UnityEngine.Time::get_deltaTime()
++ call NitroxPatcher.Helper.TranspilerHelper::GetDeltaTime()
+  mul
+  call UnityEngine.Mathf::Lerp(float, float, float)
+  stloc.3

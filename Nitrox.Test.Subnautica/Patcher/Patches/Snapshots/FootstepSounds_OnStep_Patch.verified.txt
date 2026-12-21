@@ -1,0 +1,22 @@
+﻿Target: FootstepSounds::OnStep(UnityEngine.Transform)
+Delta: +6 instructions
+
+@@ hunk 1 @@
+  pop
+  ldloca.s V_2 (FMOD.Studio.EventInstance)
+  ldloc.1
++ ldarg.0
++ ldloc.0
++ ldarg.1
++ call NitroxPatcher.Patches.Dynamic.FootstepSounds_OnStep_Patch::CalculateVolume(float, FootstepSounds, FMODAsset, UnityEngine.Transform)
+  call FMOD.Studio.EventInstance::setVolume(float)
+  pop
+  ldloca.s V_2 (FMOD.Studio.EventInstance)
+
+@@ hunk 2 @@
+  ldloca.s V_2 (FMOD.Studio.EventInstance)
+  call FMOD.Studio.EventInstance::release()
+  pop
++ ldloc.0
++ call NitroxPatcher.Patches.Dynamic.FootstepSounds_OnStep_Patch::SendFootstepPacket(FMODAsset)
+  [L0, L8:] ret

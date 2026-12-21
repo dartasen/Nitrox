@@ -1,0 +1,11 @@
+﻿Target: CyclopsSonarDisplay::NewEntityOnSonar(CyclopsSonarCreatureDetector+EntityData)
+Delta: +3 instructions
+
+@@ hunk 1 @@
+  ldfld CyclopsSonarDisplay::entitysOnSonar
+  ldloc.s V_4 (CyclopsSonarDisplay+EntityPing)
+  callvirt System.Collections.Generic.List<CyclopsSonarDisplay+EntityPing>::Add(CyclopsSonarDisplay+EntityPing)
++ ldloc.s 6
++ ldarg.1
++ call NitroxPatcher.Patches.Dynamic.CyclopsSonarDisplay_NewEntityOnSonar_Patch::SetupPing(CyclopsHUDSonarPing, CyclopsSonarCreatureDetector+EntityData)
+  [L6:] ret

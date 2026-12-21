@@ -1,0 +1,22 @@
+﻿Target: PickPrefab+<AddToContainerAsync>d__12::MoveNext()
+Delta: +4 instructions
+
+@@ hunk 1 @@
+  ldloc.2
+  call UnityEngine.Object::Destroy(UnityEngine.Object)
+  ldarg.0
++ call NitroxPatcher.Patches.Dynamic.PickPrefab_AddToContainerAsync_Patch::BroadcastDeletion(PickPrefab)
++ ldarg.0
+  ldfld PickPrefab+<AddToContainerAsync>d__12::result
+  ldc.i4.0
+  callvirt TaskResult<bool>::Set(bool)
+
+@@ hunk 2 @@
+  brtrue L5
+  ldloc.2
+  call UnityEngine.Object::Destroy(UnityEngine.Object)
++ ldarg.0
++ call NitroxPatcher.Patches.Dynamic.PickPrefab_AddToContainerAsync_Patch::BroadcastDeletion(PickPrefab)
+  ldarg.0
+  ldfld PickPrefab+<AddToContainerAsync>d__12::result
+  ldc.i4.0

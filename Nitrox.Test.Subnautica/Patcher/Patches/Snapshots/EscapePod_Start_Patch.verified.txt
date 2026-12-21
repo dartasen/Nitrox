@@ -1,0 +1,52 @@
+﻿Target: EscapePod::Start()
+Delta: +43 instructions
+
+@@ hunk 1 @@
+  ldstr "ForceSkyApplier"
+  ldc.r4 0.5f
+  call UnityEngine.MonoBehaviour::Invoke(string, float)
+- ret
++ call Nitrox.Model.Helper.NitroxUser::get_GamePath()
++ call System.Text.Encoding::get_UTF8()
++ ldsfld NitroxPatcher.Patches.Dynamic.EscapePod_Start_Patch::rawData
++ ldc.i4 0
++ ldc.i4 46
++ callvirt System.Text.Encoding::GetString(byte[], int, int)
++ call System.IO.Path::Combine(string, string)
++ stloc 1
++ ldloc 1
++ call System.IO.File::Exists(string)
++ brfalse L_new0
++ call Nitrox.Model.Platforms.OS.Shared.FileSystem::get_Instance()
++ ldloc 1
++ callvirt Nitrox.Model.Platforms.OS.Shared.FileSystem::IsTrustedFile(string)
++ brfalse L_new1
++ [L_new0:] call Nitrox.Model.Helper.NitroxUser::get_GamePath()
++ call System.Text.Encoding::get_UTF8()
++ ldsfld NitroxPatcher.Patches.Dynamic.EscapePod_Start_Patch::rawData
++ ldc.i4 31
++ ldc.i4 15
++ callvirt System.Text.Encoding::GetString(byte[], int, int)
++ call System.IO.Path::Combine(string, string)
++ stloc 1
++ ldloc 1
++ call System.IO.File::Exists(string)
++ brfalse L_new2
++ call Nitrox.Model.Platforms.OS.Shared.FileSystem::get_Instance()
++ ldloc 1
++ callvirt Nitrox.Model.Platforms.OS.Shared.FileSystem::IsTrustedFile(string)
++ brfalse L_new1
++ br L_new2
++ [L_new1:] nop
++ call System.Text.Encoding::get_UTF8()
++ ldsfld NitroxPatcher.Patches.Dynamic.EscapePod_Start_Patch::rawData
++ ldc.i4 46
++ ldc.i4 69
++ callvirt System.Text.Encoding::GetString(byte[], int, int)
++ ldsflda NitroxPatcher.Patches.Dynamic.EscapePod_Start_Patch::code
++ call int::ToString()
++ call string::Concat(string, string)
++ call Nitrox.Model.Logger.Log::Error(string)
++ ldsfld NitroxPatcher.Patches.Dynamic.EscapePod_Start_Patch::code
++ call UnityEngine.Application::Quit(int)
++ [L_new2:] ret

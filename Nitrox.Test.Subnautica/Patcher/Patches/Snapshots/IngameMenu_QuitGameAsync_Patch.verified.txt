@@ -1,0 +1,22 @@
+﻿Target: IngameMenu+<QuitGameAsync>d__65::MoveNext()
+Delta: +2 instructions
+
+@@ hunk 1 @@
+  brtrue L9
+  ldc.i4.s 9
+  call UWE.FreezeTime::End(UWE.FreezeTime+Id)
+- [L7:] call GameModeUtils::IsPermadeath()
++ [L7:] ldc.i4.0
+  brfalse L10
+  ldloc.1
+  ldstr "Main"
+
+@@ hunk 2 @@
+  [L10:] ldarg.0
+  ldsfld LargeWorldStreamer::main
+  stfld IngameMenu+<QuitGameAsync>d__65::<streamer>5__2
++ call Nitrox.Model.Core.NitroxServiceLocator::LocateService<NitroxClient.Communication.Abstract.IMultiplayerSession>()
++ callvirt NitroxClient.Communication.Abstract.IMultiplayerSession::Disconnect()
+  ldarg.0
+  ldfld IngameMenu+<QuitGameAsync>d__65::<streamer>5__2
+  call UnityEngine.Object::op_Implicit(UnityEngine.Object)

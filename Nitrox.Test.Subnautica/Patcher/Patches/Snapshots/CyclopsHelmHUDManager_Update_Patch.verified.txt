@@ -1,0 +1,12 @@
+﻿Target: CyclopsHelmHUDManager::Update()
+Delta: +2 instructions
+
+@@ hunk 1 @@
+  ldc.r4 100f
+  mul
+  call UnityEngine.Mathf::CeilToInt(float)
++ ldc.i4.0
++ call UnityEngine.Mathf::Max(int, int)
+  stloc.2
+  ldarg.0
+  ldfld CyclopsHelmHUDManager::lastPowerPctUsedForString

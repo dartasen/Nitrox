@@ -1,0 +1,15 @@
+﻿Target: CrashHome::Update()
+Delta: -5 instructions
+
+@@ hunk 1 @@
+  ldc.r4 0f
+  bge.un L7
+  ldarg.0
+- ldloc.0
+- callvirt DayNightCycle::get_timePassed()
+- ldc.r8 1200
+- add
+- conv.r4
+- stfld CrashHome::spawnTime
++ call NitroxPatcher.Patches.Dynamic.CrashHome_Update_Patch::UpdateSpawnTimeAndBroadcast(CrashHome)
+  [L6, L7:] ret

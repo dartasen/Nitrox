@@ -1,0 +1,11 @@
+﻿Target: EndCreditsManager::OnLateUpdate()
+Delta: +1 instructions
+
+@@ hunk 1 @@
+  ldftn EndCreditsManager::OnLateUpdate()
+  newobj ManagedUpdate+OnUpdate::.ctor(object, System.IntPtr)
+  call ManagedUpdate::Unsubscribe(ManagedUpdate+Queue, ManagedUpdate+OnUpdate)
++ call NitroxPatcher.Patches.Dynamic.EndCreditsManager_OnLateUpdate_Patch::OnCreditsEnd()
+  ldstr "Cleaner"
+  ldc.i4.0
+  call AddressablesUtility::LoadScene(string, UnityEngine.SceneManagement.LoadSceneMode)

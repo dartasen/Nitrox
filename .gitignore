@@ -401,3 +401,6 @@ FodyWeavers.xsd
 # JetBrains Rider
 .idea/
 *.sln.iml
+
+# Verify snapshot test unapproved outputs
+*.received.*

@@ -1,0 +1,14 @@
+﻿Target: SubConsoleCommand::OnConsoleCommand_sub(NotificationCenter+Notification)
+Delta: 0 instructions
+
+@@ hunk 1 @@
+  stfld SubConsoleCommand::spawnRotation
+  ldsfld LightmappedPrefabs::main
+  ldloc.0
+- ldarg.0
+- ldftn SubConsoleCommand::OnSubPrefabLoaded(UnityEngine.GameObject)
++ ldnull
++ ldftn NitroxPatcher.Patches.Dynamic.SubConsoleCommand_OnConsoleCommand_sub_Patch::WrappedCallback(UnityEngine.GameObject)
+  newobj LightmappedPrefabs+OnPrefabLoaded::.ctor(object, System.IntPtr)
+  callvirt LightmappedPrefabs::RequestScenePrefab(string, LightmappedPrefabs+OnPrefabLoaded)
+  ret

@@ -1,0 +1,13 @@
+﻿Target: FireExtinguisherHolder::TryStoreTank()
+Delta: +3 instructions
+
+@@ hunk 1 @@
+  ldfld FireExtinguisherHolder::tankObject
+  ldc.i4.1
+  callvirt UnityEngine.GameObject::SetActive(bool)
++ ldarg.0
++ ldloc.0
++ call NitroxPatcher.Patches.Dynamic.FireExtinguisherHolder_TryStoreTank_Patch::Callback(FireExtinguisherHolder, Pickupable)
+  ldloc.0
+  callvirt UnityEngine.Component::get_gameObject()
+  call UnityEngine.Object::Destroy(UnityEngine.Object)

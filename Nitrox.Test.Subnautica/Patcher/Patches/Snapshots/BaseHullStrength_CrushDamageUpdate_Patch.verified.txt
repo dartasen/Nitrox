@@ -1,0 +1,11 @@
+﻿Target: BaseHullStrength::CrushDamageUpdate()
+Delta: +3 instructions
+
+@@ hunk 1 @@
+  ldfld BaseHullStrength::totalStrength
+  callvirt Language::GetFormat<float>(string, float)
+  call ErrorMessage::AddMessage(string)
++ ldarg.0
++ ldloc.0
++ call NitroxPatcher.Patches.Dynamic.BaseHullStrength_CrushDamageUpdate_Patch::BroadcastChange(BaseHullStrength, LiveMixin)
+  [L0, L1, L2:] ret

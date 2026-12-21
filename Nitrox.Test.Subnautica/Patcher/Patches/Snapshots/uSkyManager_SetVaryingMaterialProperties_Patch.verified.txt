@@ -1,0 +1,12 @@
+﻿Target: uSkyManager::SetVaryingMaterialProperties(UnityEngine.Material)
+Delta: 0 instructions
+
+@@ hunk 1 @@
+  callvirt UnityEngine.Material::SetMatrix(int, UnityEngine.Matrix4x4)
+  [L5:] ldarg.0
+  ldfld uSkyManager::cloudsRotateSpeed
+- call UnityEngine.Time::get_time()
++ call NitroxPatcher.Patches.Dynamic.uSkyManager_SetVaryingMaterialProperties_Patch::get_CurrentTime()
+  mul
+  call UnityEngine.Vector3::get_up()
+  call UnityEngine.Quaternion::AngleAxis(float, UnityEngine.Vector3)

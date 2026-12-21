@@ -1,0 +1,31 @@
+﻿Target: IngameMenu::QuitSubscreen()
+Delta: -24 instructions
+
+@@ hunk 1 @@
+- call UnityEngine.Time::get_timeSinceLevelLoad()
+- ldarg.0
+- ldfld IngameMenu::lastSavedStateTime
+- sub
+- stloc.0
+- call GameModeUtils::IsPermadeath()
+- brtrue L0
+- ldloc.0
+- ldarg.0
+- ldfld IngameMenu::maxSecondsToBeRecentlySaved
+- ble.un L1
+- ldarg.0
+- ldfld IngameMenu::quitLastSaveText
+- call Language::get_main()
+- ldstr "TimeSinceLastSave"
+- ldloc.0
+- conv.i4
+- call Utils::PrettifyTime(int)
+- callvirt Language::GetFormat<string>(string, string)
+- callvirt TMPro.TMP_Text::set_text(string)
+- ldarg.0
+- ldstr "QuitConfirmationWithSaveWarning"
+- call IngameMenu::ChangeSubscreen(string)
+- ret
+  [L0, L1:] ldarg.0
+  ldstr "QuitConfirmation"
+  call IngameMenu::ChangeSubscreen(string)

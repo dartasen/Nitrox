@@ -1,0 +1,13 @@
+﻿Target: LargeRoomWaterPark::OnDeconstructionStart()
+Delta: +3 instructions
+
+@@ hunk 1 @@
+  ldloc.0
+  ldloc.s V_6 (LargeRoomWaterPark)
+  callvirt WaterParkItem::SetWaterPark(WaterPark)
++ ldloc.0
++ ldloc.s 6
++ call NitroxPatcher.Patches.Dynamic.LargeRoomWaterPark_OnDeconstructionStart_Patch::RegisterReparenting(WaterParkItem, LargeRoomWaterPark)
+  [L3, L8:] ldloc.2
+  ldc.i4.1
+  sub

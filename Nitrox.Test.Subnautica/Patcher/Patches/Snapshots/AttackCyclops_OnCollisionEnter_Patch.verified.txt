@@ -1,0 +1,27 @@
+﻿Target: AttackCyclops::OnCollisionEnter(UnityEngine.Collision)
+Delta: -17 instructions
+
+@@ hunk 1 @@
+- ldsfld Player::main
+- ldnull
+- call UnityEngine.Object::op_Inequality(UnityEngine.Object, UnityEngine.Object)
+- brfalse L0
+- ldsfld Player::main
+- callvirt Player::get_currentSub()
+- ldnull
+- call UnityEngine.Object::op_Inequality(UnityEngine.Object, UnityEngine.Object)
+- brfalse L1
+- ldsfld Player::main
+- callvirt Player::get_currentSub()
+- ldfld SubRoot::isCyclops
+- brfalse L2
+- ldsfld Player::main
+- callvirt Player::get_currentSub()
+- callvirt UnityEngine.Component::get_gameObject()
+  ldarg.1
+- callvirt UnityEngine.Collision::get_gameObject()
+- call UnityEngine.Object::op_Equality(UnityEngine.Object, UnityEngine.Object)
++ call NitroxPatcher.Patches.Dynamic.AttackCyclops_OnCollisionEnter_Patch::ShouldCollisionAnnoyCreature(UnityEngine.Collision)
+  brfalse L3
+  ldarg.0
+  ldfld AttackCyclops::isActive

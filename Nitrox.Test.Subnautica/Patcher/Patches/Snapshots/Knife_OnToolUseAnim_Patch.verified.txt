@@ -1,0 +1,12 @@
+﻿Target: Knife::OnToolUseAnim(GUIHand)
+Delta: 0 instructions
+
+@@ hunk 1 @@
+  ldloc.0
+  ldarg.0
+  ldfld Knife::damageType
+- ldnull
++ ldsfld Player::mainObject
+  callvirt LiveMixin::TakeDamage(float, UnityEngine.Vector3, DamageType, UnityEngine.GameObject)
+  pop
+  ldarg.0

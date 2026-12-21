@@ -1,0 +1,12 @@
+﻿Target: Flare::Update()
+Delta: 0 instructions
+
+@@ hunk 1 @@
+  ldarg.0
+  ldarg.0
+  ldfld Flare::energyLeft
+- call UnityEngine.Time::get_deltaTime()
++ call NitroxPatcher.Helper.TranspilerHelper::GetDeltaTime()
+  sub
+  ldc.r4 0f
+  call UnityEngine.Mathf::Max(float, float)

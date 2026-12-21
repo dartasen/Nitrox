@@ -1,0 +1,12 @@
+﻿Target: ItemsContainer::DestroyItem(TechType)
+Delta: +2 instructions
+
+@@ hunk 1 @@
+  call ItemsContainer::RemoveItem(TechType)
+  stloc.0
+  ldloc.0
++ call NitroxPatcher.Patches.Dynamic.ItemsContainer_DestroyItem_Patch::Callback(Pickupable)
++ ldloc.0
+  ldnull
+  call UnityEngine.Object::op_Equality(UnityEngine.Object, UnityEngine.Object)
+  brfalse L0

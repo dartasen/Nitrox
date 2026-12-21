@@ -1,0 +1,82 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <IsTestProject>true</IsTestProject>
+        <IsPublishable>false</IsPublishable>
+        <IsPackable>false</IsPackable>
+        <IsTrimmable>false</IsTrimmable>
+        <!-- TODO: Do not use DI in tests, create objects in-line or use mocks for externalities -->
+        <NoWarn>$(NoWarn);DIMA001</NoWarn>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="coverlet.collector">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="FluentAssertions" />
+        <PackageReference Include="FluentAssertions.Analyzers">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="MSTest" />
+        <PackageReference Include="Nitrox.Discovery.MSBuild">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>build; native; contentfiles; analyzers</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="NSubstitute" />
+        <PackageReference Include="Verify.MSTest" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\NitroxClient\NitroxClient.csproj" />
+        <ProjectReference Include="..\Nitrox.Model\Nitrox.Model.csproj" />
+        <ProjectReference Include="..\Nitrox.Model.Subnautica\Nitrox.Model.Subnautica.csproj" />
+        <ProjectReference Include="..\NitroxPatcher\NitroxPatcher.csproj" />
+        <ProjectReference Include="..\Nitrox.Server.Subnautica\Nitrox.Server.Subnautica.csproj" />
+    </ItemGroup>
+
+    <Target Name="FindGameAndIncludeReferences" BeforeTargets="ResolveAssemblyReferences" Condition="'$(_NitroxDiscovery_TaskAssembly)' != ''">
+        <DiscoverGame GameName="$(GameName)" IntermediateOutputPath="$(IntermediateOutputPath)">
+            <Output TaskParameter="GamePath" PropertyName="GameDir" />
+        </DiscoverGame>
+        <Error Condition="'$(GameDir)' == '' and '$(SUBNAUTICA_INSTALLATION_PATH)' == ''"
+               Text="Failed to find the game '$(GameName)' on your machine (or via SUBNAUTICA_INSTALLATION_PATH). Nitrox.Test.Subnautica requires a local Subnautica installation; build Nitrox.Launcher or run Nitrox.Test if you do not have the game installed." />
+        <PropertyGroup>
+            <GameDir Condition="Exists('$(GameDir)')">$(GameDir)\</GameDir>
+            <GameDir Condition="!Exists('$(GameDir)')">$(SUBNAUTICA_INSTALLATION_PATH)\</GameDir>
+            <GameDataFolder>Subnautica_Data</GameDataFolder>
+        </PropertyGroup>
+        <PropertyGroup Condition="$(_IsMacOS)">
+            <GameDataFolder>Resources\Data</GameDataFolder>
+        </PropertyGroup>
+        <PropertyGroup>
+            <GameManagedDir>$(GameDir)$(GameDataFolder)\Managed\</GameManagedDir>
+            <GameVersionFile>$(GameDir)$(GameDataFolder)\StreamingAssets\SNUnmanagedData\plastic_status.ignore</GameVersionFile>
+        </PropertyGroup>
+        <ReadLinesFromFile File="$(GameVersionFile)">
+            <Output TaskParameter="Lines" ItemName="GameVersion" />
+        </ReadLinesFromFile>
+        <Error Condition="@(GameVersion) &lt; $(GameMinimumVersion)" Text="$(GameName) version is outdated. Expected version &gt;=$(GameMinimumVersion) but was @(GameVersion)" />
+        <Message Importance="high" Text="Game found at: '$(GameDir)' with version @(GameVersion)" />
+
+        <ItemGroup>
+            <_GameReferenceFiles Include="$(GameManagedDir)Assembly-CSharp.dll" />
+            <_GameReferenceFiles Include="$(GameManagedDir)Assembly-CSharp-firstpass.dll" />
+            <_GameReferenceFiles Include="$(GameManagedDir)FMODUnity.dll" />
+            <_GameReferenceFiles Include="$(GameManagedDir)Sentry.dll" />
+            <_GameReferenceFiles Include="$(GameManagedDir)UWE.EditorModifications.dll" />
+            <_GameReferenceFiles Include="$(GameManagedDir)Unity.Addressables.dll" />
+            <_GameReferenceFiles Include="$(GameManagedDir)Unity.InputSystem.dll" />
+            <_GameReferenceFiles Include="$(GameManagedDir)Unity.ResourceManager.dll" />
+            <_GameReferenceFiles Include="$(GameManagedDir)Unity.TextMeshPro.dll" />
+            <_GameReferenceFiles Include="$(GameManagedDir)Unity.Timeline.dll" />
+            <_GameReferenceFiles Include="$(GameManagedDir)UnityEngine*.dll" />
+            <Reference Include="%(_GameReferenceFiles.Filename)">
+                <HintPath>%(_GameReferenceFiles.FullPath)</HintPath>
+                <Private>true</Private>
+            </Reference>
+        </ItemGroup>
+    </Target>
+</Project>

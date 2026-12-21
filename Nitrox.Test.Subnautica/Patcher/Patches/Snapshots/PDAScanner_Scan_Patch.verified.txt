@@ -1,0 +1,13 @@
+﻿Target: PDAScanner::Scan()
+Delta: +3 instructions
+
+@@ hunk 1 @@
+  ldloc.s V_14 (PDAScanner+EntryData)
+  ldc.i4.1
+  callvirt UnityEngine.GameObject::SendMessage(string, object, UnityEngine.SendMessageOptions)
++ ldloc.s 8
++ ldloc.s 10
++ call NitroxPatcher.Patches.Dynamic.PDAScanner_Scan_Patch::Callback(PDAScanner+Result, bool)
+  [L22:] ldloc.s V_11 (bool)
+  brfalse L23
+  ldsflda PDAScanner::scanTarget

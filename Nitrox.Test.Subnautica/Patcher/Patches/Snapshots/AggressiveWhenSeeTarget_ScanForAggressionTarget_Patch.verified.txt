@@ -1,0 +1,13 @@
+﻿Target: AggressiveWhenSeeTarget::ScanForAggressionTarget()
+Delta: +3 instructions
+
+@@ hunk 1 @@
+  ldloc.s V_6 (float)
+  callvirt CreatureTrait::Add(float)
+  ldarg.0
++ ldloc.0
++ call NitroxPatcher.Patches.Dynamic.AggressiveWhenSeeTarget_ScanForAggressionTarget_Patch::BroadcastTargetChange(AggressiveWhenSeeTarget, UnityEngine.GameObject)
++ ldarg.0
+  ldfld AggressiveWhenSeeTarget::lastTarget
+  ldloc.0
+  callvirt LastTarget::SetTarget(UnityEngine.GameObject)

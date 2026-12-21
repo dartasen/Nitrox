@@ -197,7 +197,7 @@ public static class GameObjectExtensions
     /// </summary>
     public static GameObject InstantiateInactiveWithId(GameObject original, NitroxId nitroxId, Vector3 position = default, Quaternion rotation = default)
     {
-        GameObject copy = Object.Instantiate(original, position, rotation, false);
+        GameObject copy = EditorModifications.Instantiate(original, position, rotation, false);
         NitroxEntity.SetNewId(copy, nitroxId);
         return copy;
     }

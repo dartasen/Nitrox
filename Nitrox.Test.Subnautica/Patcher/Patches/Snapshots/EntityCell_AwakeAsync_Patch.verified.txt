@@ -1,0 +1,12 @@
+﻿Target: EntityCell+<AwakeAsync>d__55::MoveNext()
+Delta: +2 instructions
+
+@@ hunk 1 @@
+  ldc.i4.6
+  stfld EntityCell::state
+  ldloc.2
++ call NitroxPatcher.Patches.Dynamic.EntityCell_AwakeAsync_Patch::Callback(EntityCell)
++ ldloc.2
+  ldfld EntityCell::serialData
+  callvirt SerialData::get_Length()
+  ldc.i4.0

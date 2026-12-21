@@ -1,0 +1,12 @@
+﻿Target: SeamothTorpedo::Update()
+Delta: 0 instructions
+
+@@ hunk 1 @@
+  call UnityEngine.Component::get_transform()
+  callvirt UnityEngine.Transform::get_rotation()
+  ldloc.0
+- call UnityEngine.Time::get_deltaTime()
++ call NitroxPatcher.Helper.TranspilerHelper::GetDeltaTime()
+  ldarg.0
+  ldfld SeamothTorpedo::homingAcuity
+  mul

@@ -1,0 +1,12 @@
+﻿Target: CrashHome::Spawn()
+Delta: +2 instructions
+
+@@ hunk 1 @@
+  ldarg.0
+  ldc.r4 -1f
+  stfld CrashHome::spawnTime
++ ldloc.0
++ call NitroxPatcher.Patches.Dynamic.CrashHome_Spawn_Patch::BroadcastFishCreated(UnityEngine.GameObject)
+  ldsfld LargeWorldStreamer::main
+  ldnull
+  call UnityEngine.Object::op_Inequality(UnityEngine.Object, UnityEngine.Object)

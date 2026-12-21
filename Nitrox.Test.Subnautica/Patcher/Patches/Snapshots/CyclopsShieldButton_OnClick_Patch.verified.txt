@@ -1,0 +1,15 @@
+﻿Target: CyclopsShieldButton::OnClick()
+Delta: -6 instructions
+
+@@ hunk 1 @@
+- ldsfld Player::main
+- callvirt Player::get_currentSub()
+- ldarg.0
+- ldfld CyclopsShieldButton::subRoot
+- call UnityEngine.Object::op_Inequality(UnityEngine.Object, UnityEngine.Object)
+- brfalse L0
+- ret
++ nop
+  [L0:] ldarg.0
+  ldfld CyclopsShieldButton::active
+  brtrue L1

@@ -1,0 +1,13 @@
+﻿Target: Constructable+<DeconstructAsync>d__58::MoveNext()
+Delta: +3 instructions
+
+@@ hunk 1 @@
+  ret
+  [L5, L6, L9:] ldloc.1
+  call Constructable::UpdateMaterial()
++ ldloc.1
++ ldc.i4.0
++ call NitroxPatcher.Patches.Dynamic.Constructable_Construct_Patch::ConstructionAmountModified(Constructable, bool)
+  ldarg.0
+  ldloc.1
+  callvirt Constructable::ProgressDeconstruction()

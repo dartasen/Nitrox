@@ -1,0 +1,13 @@
+﻿Target: Respawn+<Start>d__5::MoveNext()
+Delta: +3 instructions
+
+@@ hunk 1 @@
+  [L12, L13:] ldloc.1
+  call UnityEngine.Component::get_gameObject()
+  call UnityEngine.Object::Destroy(UnityEngine.Object)
++ ldloc.1
++ ldloc.s 4
++ call NitroxPatcher.Patches.Dynamic.Respawn_Start_Patch::BroadcastRespawnerSpawnedEntity(Respawn, UnityEngine.GameObject)
+  ldarg.0
+  ldnull
+  stfld Respawn+<Start>d__5::<result>5__2

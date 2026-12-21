@@ -29,7 +29,6 @@ public sealed partial class IncubatorEggAnimation_OnHatchAnimationEnd_Patch : Ni
             // Don't call SwimToMother() as that should only happen for the real networked baby
             __instance.baby.cinematicController.SetCinematicMode(false);
             
-            // Set animationActive to false (field is publicized via BepInEx.AssemblyPublicizer)
             __instance.animationActive = false;
             
             // Destroy the temporary baby - the real networked one will be spawned via server broadcast

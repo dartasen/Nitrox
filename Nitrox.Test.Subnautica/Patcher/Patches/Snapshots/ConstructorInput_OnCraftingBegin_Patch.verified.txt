@@ -1,0 +1,17 @@
+﻿Target: ConstructorInput+<OnCraftingBeginAsync>d__9::MoveNext()
+Delta: +7 instructions
+
+@@ hunk 1 @@
+  ldarg.0
+  ldfld ConstructorInput+<OnCraftingBeginAsync>d__9::techType
+  call CrafterLogic::NotifyCraftEnd(UnityEngine.GameObject, TechType)
++ ldloc.1
++ ldloc.2
++ ldarg.0
++ ldfld ConstructorInput+<OnCraftingBeginAsync>d__9::techType
++ ldarg.0
++ ldfld ConstructorInput+<OnCraftingBeginAsync>d__9::duration
++ call NitroxPatcher.Patches.Dynamic.ConstructorInput_OnCraftingBegin_Patch::Callback(ConstructorInput, UnityEngine.GameObject, TechType, float)
+  ldarg.0
+  ldfld ConstructorInput+<OnCraftingBeginAsync>d__9::techType
+  call Story.ItemGoalTracker::OnConstruct(TechType)

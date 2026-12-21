@@ -1,0 +1,12 @@
+﻿Target: Charger::Update()
+Delta: +2 instructions
+
+@@ hunk 1 @@
+  [L1, L2:] ldc.i4.0
+  stloc.0
+  ldarg.0
++ call NitroxPatcher.Patches.Dynamic.Charger_Update_Patch::CheckSimulation(Charger)
++ ldarg.0
+  ldfld Charger::nextChargeAttemptTimer
+  ldc.r4 0f
+  bgt.un L3

@@ -1,0 +1,12 @@
+﻿Target: EntityCell+<SleepAsync>d__59::MoveNext()
+Delta: +2 instructions
+
+@@ hunk 1 @@
+  ldc.i4.7
+  stfld EntityCell::state
+  ldloc.1
++ call NitroxPatcher.Patches.Dynamic.EntityCell_SleepAsync_Patch::Callback(EntityCell)
++ ldloc.1
+  ldfld EntityCell::liveRoot
+  call UnityEngine.Object::op_Implicit(UnityEngine.Object)
+  brfalse L2

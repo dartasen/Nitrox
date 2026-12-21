@@ -1,0 +1,32 @@
+﻿Target: SeaTreader::UpdateTurning(bool&)
+Delta: 0 instructions
+
+@@ hunk 1 @@
+  call UnityEngine.Component::get_transform()
+  callvirt UnityEngine.Transform::get_rotation()
+  ldloc.1
+- call UnityEngine.Time::get_deltaTime()
++ call NitroxPatcher.Helper.TranspilerHelper::GetDeltaTime()
+  ldc.r4 0.1f
+  mul
+  call UnityEngine.Quaternion::Lerp(UnityEngine.Quaternion, UnityEngine.Quaternion, float)
+
+@@ hunk 2 @@
+  call UnityEngine.Component::get_transform()
+  callvirt UnityEngine.Transform::get_forward()
+  call UnityEngine.Vector3::Angle(UnityEngine.Vector3, UnityEngine.Vector3)
+- call UnityEngine.Time::get_deltaTime()
++ call NitroxPatcher.Helper.TranspilerHelper::GetDeltaTime()
+  div
+  stloc.2
+  ldarg.1
+
+@@ hunk 3 @@
+  ldfld SeaTreader::prevTurnSpeed
+  ldloc.3
+  ldc.r4 1f
+- call UnityEngine.Time::get_deltaTime()
++ call NitroxPatcher.Helper.TranspilerHelper::GetDeltaTime()
+  mul
+  call UnityEngine.Mathf::Lerp(float, float, float)
+  stloc.3
