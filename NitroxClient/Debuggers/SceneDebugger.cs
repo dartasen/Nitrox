@@ -17,11 +17,14 @@ namespace NitroxClient.Debuggers;
 public class SceneDebugger : AbstractDebugger
 {
     private const int WINDOW_ID = 423;
+    private const string SCENES_TAB = "Scenes";
+    private const string INSPECTOR_TAB = "Hierarchy & GameObject";
 
     private readonly DrawerManager drawerManager;
     public GameObject SelectedObject { get; private set; }
     private int selectedComponentID;
     private Scene selectedScene;
+    private GameObject hierarchyParent;
 
     private bool showUnityMethods;
     private bool showSystemMethods;
@@ -34,12 +37,11 @@ public class SceneDebugger : AbstractDebugger
     private readonly Dictionary<int, MethodInfo[]> cachedMethodsByComponentID = [];
     private readonly Dictionary<int, IDictionary<Type, bool>> enumVisibilityByComponentIDAndEnumType = [];
 
-    public SceneDebugger() : base(WINDOW_ID, 650, null, KeyCode.S, true, false, false, GUISkinCreationOptions.DERIVEDCOPY)
+    public SceneDebugger() : base(WINDOW_ID, Mathf.Min(1050f, Screen.width * 0.95f), null, KeyCode.S, true, false, false, GUISkinCreationOptions.DERIVEDCOPY)
     {
         drawerManager = new DrawerManager(this);
-        ActiveTab = AddTab("Scenes", RenderTabScenes);
-        AddTab("Hierarchy", RenderTabHierarchy);
-        AddTab("GameObject", RenderTabGameObject);
+        ActiveTab = AddTab(SCENES_TAB, RenderTabScenes);
+        AddTab(INSPECTOR_TAB, RenderTabInspector);
     }
 
     protected override void OnSetSkin(GUISkin skin)
@@ -58,15 +60,17 @@ public class SceneDebugger : AbstractDebugger
         {
             s.stretchWidth = true;
             s.stretchHeight = true;
-            s.fontSize = 24;
+            s.fontSize = 16;
             s.alignment = TextAnchor.MiddleCenter;
             s.fontStyle = FontStyle.Italic;
+            s.wordWrap = true;
         });
 
         skin.SetCustomStyle("breadcrumb", skin.label, s =>
         {
-            s.fontSize = 20;
+            s.fontSize = 14;
             s.fontStyle = FontStyle.Bold;
+            s.clipping = TextClipping.Clip;
         });
 
         skin.SetCustomStyle("breadcrumbNav", skin.box, s =>
@@ -96,6 +100,43 @@ public class SceneDebugger : AbstractDebugger
             result.Apply();
             s.normal.background = result;
         });
+
+        skin.SetCustomStyle("hierarchyRow", skin.box, s =>
+        {
+            s.margin = new RectOffset(2, 2, 2, 2);
+            s.padding = new RectOffset(4, 4, 2, 2);
+        });
+
+        skin.SetCustomStyle("hierarchyRowSelected", skin.box, s =>
+        {
+            s.margin = new RectOffset(2, 2, 2, 2);
+            s.padding = new RectOffset(4, 4, 2, 2);
+            Texture2D background = new(1, 1);
+            background.SetPixel(0, 0, new Color(0.1f, 0.5f, 0.7f, 0.45f));
+            background.Apply();
+            s.normal.background = background;
+        });
+
+        skin.SetCustomStyle("hierarchySelected", skin.button, s =>
+        {
+            s.alignment = TextAnchor.MiddleLeft;
+            s.fontStyle = FontStyle.Bold;
+            s.normal.textColor = Color.cyan;
+            s.clipping = TextClipping.Clip;
+        });
+
+        skin.SetCustomStyle("hierarchyEntry", skin.label, s =>
+        {
+            s.alignment = TextAnchor.MiddleLeft;
+            s.clipping = TextClipping.Clip;
+        });
+
+        skin.SetCustomStyle("hierarchyParentEntry", skin.label, s =>
+        {
+            s.alignment = TextAnchor.MiddleLeft;
+            s.fontStyle = FontStyle.Bold;
+            s.clipping = TextClipping.Clip;
+        });
     }
 
     private void RenderTabScenes()
@@ -118,7 +159,10 @@ public class SceneDebugger : AbstractDebugger
                     if (GUILayout.Button($"{(isSelected ? ">> " : "")}{i}: {(isDDOLScene ? currentScene.name : currentScene.path.TruncateLeft(35))}", isLoaded ? "sceneLoaded" : "label"))
                     {
                         selectedScene = currentScene;
-                        ActiveTab = GetTab("Hierarchy").Value;
+                        hierarchyParent = null;
+                        hierarchyScrollPos = Vector2.zero;
+                        UpdateSelectedObject(null);
+                        ActiveTab = GetTab(INSPECTOR_TAB).Value;
                     }
 
                     if (isLoaded)
@@ -140,14 +184,35 @@ public class SceneDebugger : AbstractDebugger
         }
     }
 
-    private void RenderTabHierarchy()
+    private void RenderTabInspector()
+    {
+        if (selectedScene.IsValid() && !selectedScene.isLoaded)
+        {
+            hierarchyParent = null;
+            UpdateSelectedObject(null);
+        }
+
+        float contentHeight = Mathf.Max(100f, Mathf.Min(Screen.height * 0.8f, MaxHeight) - 65f);
+        float hierarchyWidth = Mathf.Clamp(Screen.width * 0.25f, 160f, 300f);
+        using (new GUILayout.HorizontalScope(GUILayout.Height(contentHeight)))
+        {
+            using (new GUILayout.VerticalScope(GUILayout.Width(hierarchyWidth)))
+            {
+                RenderTabHierarchy(hierarchyWidth);
+            }
+
+            RenderTabGameObject();
+        }
+    }
+
+    private void RenderTabHierarchy(float hierarchyWidth)
     {
         using (new GUILayout.HorizontalScope("box"))
         {
             StringBuilder breadcrumbBuilder = new();
-            if (SelectedObject)
+            if (hierarchyParent)
             {
-                Transform parent = SelectedObject.transform;
+                Transform parent = hierarchyParent.transform;
                 while (parent)
                 {
                     breadcrumbBuilder.Insert(0, '/');
@@ -157,36 +222,39 @@ public class SceneDebugger : AbstractDebugger
             }
 
             breadcrumbBuilder.Insert(0, "//");
-            GUILayout.Label(breadcrumbBuilder.ToString(), "breadcrumb");
+            GUILayout.Label(breadcrumbBuilder.ToString().TruncateLeft(30), "breadcrumb", GUILayout.Width(Mathf.Max(30f, hierarchyWidth - 120f)));
 
             using (new GUILayout.HorizontalScope("breadcrumbNav"))
             {
                 if (GUILayout.Button("<<"))
                 {
-                    UpdateSelectedObject(null);
+                    hierarchyParent = null;
+                    hierarchyScrollPos = Vector2.zero;
                 }
 
-                if (GUILayout.Button("<") && SelectedObject && SelectedObject.transform.parent)
+                if (GUILayout.Button("<") && hierarchyParent)
                 {
-                    UpdateSelectedObject(SelectedObject.transform.parent.gameObject);
+                    Transform parent = hierarchyParent.transform.parent;
+                    hierarchyParent = parent ? parent.gameObject : null;
+                    hierarchyScrollPos = Vector2.zero;
                 }
             }
         }
 
         using (new GUILayout.VerticalScope("box"))
         {
-            if (selectedScene.IsValid())
+            if (selectedScene.IsValid() && selectedScene.isLoaded)
             {
                 using GUILayout.ScrollViewScope scroll = new(hierarchyScrollPos);
                 hierarchyScrollPos = scroll.scrollPosition;
                 List<GameObject> showObjects = [];
-                if (!SelectedObject)
+                if (!hierarchyParent)
                 {
                     showObjects = selectedScene.GetRootGameObjects().ToList();
                 }
                 else
                 {
-                    foreach (Transform t in SelectedObject.transform)
+                    foreach (Transform t in hierarchyParent.transform)
                     {
                         showObjects.Add(t.gameObject);
                     }
@@ -194,26 +262,40 @@ public class SceneDebugger : AbstractDebugger
 
                 foreach (GameObject child in showObjects)
                 {
-                    if (GUILayout.Button(child.name, child.transform.childCount > 0 ? "bold" : "label"))
+                    bool isSelected = child == SelectedObject;
+                    using (new GUILayout.HorizontalScope(isSelected ? "hierarchyRowSelected" : "hierarchyRow"))
                     {
-                        UpdateSelectedObject(child);
+                        string name = string.IsNullOrEmpty(child.name) ? "<no-name>" : child.name;
+                        bool hasChildren = child.transform.childCount > 0;
+                        string style = isSelected ? "hierarchySelected" : hasChildren ? "hierarchyParentEntry" : "hierarchyEntry";
+                        float entryWidth = Mathf.Max(30f, hierarchyWidth - (hasChildren ? 95f : 30f));
+                        if (GUILayout.Button($"{(isSelected ? "> " : "")}{name}", style, GUILayout.Width(entryWidth)))
+                        {
+                            UpdateSelectedObject(child);
+                        }
+
+                        if (hasChildren && GUILayout.Button("Open >", GUILayout.Width(60f)))
+                        {
+                            hierarchyParent = child;
+                            hierarchyScrollPos = Vector2.zero;
+                        }
                     }
                 }
             }
             else
             {
-                GUILayout.Label($"No selected scene\nClick on a Scene in '{GetTab("Hierarchy").Value.Name}'", "fillMessage");
+                GUILayout.Label($"No loaded scene selected\nChoose a loaded scene in '{SCENES_TAB}'", "fillMessage");
             }
         }
     }
 
     private void RenderTabGameObject()
     {
-        using (new GUILayout.VerticalScope("box"))
+        using (new GUILayout.VerticalScope("box", GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true)))
         {
             if (!SelectedObject)
             {
-                GUILayout.Label($"No selected GameObject\nClick on an object in '{GetTab("Hierarchy").Value.Name}'", "fillMessage");
+                GUILayout.Label("No selected GameObject\nSelect an object in the hierarchy", "fillMessage");
                 return;
             }
 
@@ -471,26 +553,37 @@ public class SceneDebugger : AbstractDebugger
 
     public void UpdateSelectedObject(GameObject item)
     {
-        if (SelectedObject == item)
+        if (!item || SelectedObject != item)
         {
-            return;
+            SelectedObject = item;
+            selectedComponentID = 0;
+            gameObjectScrollPos = Vector2.zero;
         }
 
-        SelectedObject = item;
-        selectedComponentID = 0;
+        if (item)
+        {
+            Scene scene = item.scene;
+            Transform parent = item.transform.parent;
+            GameObject newHierarchyParent = parent ? parent.gameObject : null;
+            if (selectedScene != scene || hierarchyParent != newHierarchyParent)
+            {
+                selectedScene = scene;
+                hierarchyParent = newHierarchyParent;
+                hierarchyScrollPos = Vector2.zero;
+            }
+        }
     }
 
     public void InspectGameObject(GameObject item)
     {
         UpdateSelectedObject(item);
-        ActiveTab = GetTab("GameObject").Value;
+        ActiveTab = GetTab(INSPECTOR_TAB).Value;
         Enabled = true;
     }
 
     public void JumpToComponent(Component item)
     {
         UpdateSelectedObject(item.gameObject);
-        RenderTabGameObject();
         selectedComponentID = item.GetInstanceID();
     }
 }
