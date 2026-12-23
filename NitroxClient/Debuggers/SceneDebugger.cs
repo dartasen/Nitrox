@@ -19,6 +19,8 @@ public class SceneDebugger : AbstractDebugger
     private const int WINDOW_ID = 423;
     private const string SCENES_TAB = "Scenes";
     private const string INSPECTOR_TAB = "Hierarchy & GameObject";
+    private const float HIERARCHY_ROW_HEIGHT = 32f;
+    private const float HIERARCHY_REFRESH_INTERVAL = 0.5f;
 
     private readonly DrawerManager drawerManager;
     public GameObject SelectedObject { get; private set; }
@@ -31,6 +33,13 @@ public class SceneDebugger : AbstractDebugger
 
     private Vector2 gameObjectScrollPos;
     private Vector2 hierarchyScrollPos;
+    private readonly List<GameObject> hierarchyObjects = [];
+    private readonly List<(GameObject Object, string Name, bool HasChildren)> visibleHierarchyRows = [];
+    private Scene cachedHierarchyScene;
+    private GameObject cachedHierarchyParent;
+    private float nextHierarchyRefresh;
+    private int firstVisibleHierarchyIndex;
+    private int hierarchyObjectCount;
 
     private readonly Dictionary<int, bool> componentsVisibilityByID = [];
     private readonly Dictionary<int, FieldInfo[]> cachedFieldsByComponentID = [];
@@ -103,13 +112,13 @@ public class SceneDebugger : AbstractDebugger
 
         skin.SetCustomStyle("hierarchyRow", skin.box, s =>
         {
-            s.margin = new RectOffset(2, 2, 2, 2);
+            s.margin = new RectOffset(2, 2, 0, 0);
             s.padding = new RectOffset(4, 4, 2, 2);
         });
 
         skin.SetCustomStyle("hierarchyRowSelected", skin.box, s =>
         {
-            s.margin = new RectOffset(2, 2, 2, 2);
+            s.margin = new RectOffset(2, 2, 0, 0);
             s.padding = new RectOffset(4, 4, 2, 2);
             Texture2D background = new(1, 1);
             background.SetPixel(0, 0, new Color(0.1f, 0.5f, 0.7f, 0.45f));
@@ -123,6 +132,7 @@ public class SceneDebugger : AbstractDebugger
             s.fontStyle = FontStyle.Bold;
             s.normal.textColor = Color.cyan;
             s.clipping = TextClipping.Clip;
+            s.margin = new RectOffset();
         });
 
         skin.SetCustomStyle("hierarchyEntry", skin.label, s =>
@@ -137,6 +147,8 @@ public class SceneDebugger : AbstractDebugger
             s.fontStyle = FontStyle.Bold;
             s.clipping = TextClipping.Clip;
         });
+
+        skin.SetCustomStyle("hierarchyOpen", skin.button, s => { s.margin = new RectOffset(); });
     }
 
     private void RenderTabScenes()
@@ -198,14 +210,14 @@ public class SceneDebugger : AbstractDebugger
         {
             using (new GUILayout.VerticalScope(GUILayout.Width(hierarchyWidth)))
             {
-                RenderTabHierarchy(hierarchyWidth);
+                RenderTabHierarchy(hierarchyWidth, Mathf.Max(1f, contentHeight - 60f));
             }
 
             RenderTabGameObject();
         }
     }
 
-    private void RenderTabHierarchy(float hierarchyWidth)
+    private void RenderTabHierarchy(float hierarchyWidth, float listHeight)
     {
         using (new GUILayout.HorizontalScope("box"))
         {
@@ -245,47 +257,82 @@ public class SceneDebugger : AbstractDebugger
         {
             if (selectedScene.IsValid() && selectedScene.isLoaded)
             {
-                using GUILayout.ScrollViewScope scroll = new(hierarchyScrollPos);
-                hierarchyScrollPos = scroll.scrollPosition;
-                List<GameObject> showObjects = [];
-                if (!hierarchyParent)
+                if (Event.current.type == EventType.Layout)
                 {
-                    showObjects = selectedScene.GetRootGameObjects().ToList();
-                }
-                else
-                {
-                    foreach (Transform t in hierarchyParent.transform)
-                    {
-                        showObjects.Add(t.gameObject);
-                    }
+                    RefreshHierarchyRows(listHeight);
                 }
 
-                foreach (GameObject child in showObjects)
+                using GUILayout.ScrollViewScope scroll = new(hierarchyScrollPos, GUILayout.Height(listHeight));
+                hierarchyScrollPos = scroll.scrollPosition;
+                GUILayout.Space(firstVisibleHierarchyIndex * HIERARCHY_ROW_HEIGHT);
+                foreach ((GameObject child, string name, bool hasChildren) in visibleHierarchyRows)
                 {
                     bool isSelected = child == SelectedObject;
-                    using (new GUILayout.HorizontalScope(isSelected ? "hierarchyRowSelected" : "hierarchyRow"))
+                    using (new GUILayout.HorizontalScope(isSelected ? "hierarchyRowSelected" : "hierarchyRow", GUILayout.Height(HIERARCHY_ROW_HEIGHT)))
                     {
-                        string name = string.IsNullOrEmpty(child.name) ? "<no-name>" : child.name;
-                        bool hasChildren = child.transform.childCount > 0;
                         string style = isSelected ? "hierarchySelected" : hasChildren ? "hierarchyParentEntry" : "hierarchyEntry";
                         float entryWidth = Mathf.Max(30f, hierarchyWidth - (hasChildren ? 95f : 30f));
-                        if (GUILayout.Button($"{(isSelected ? "> " : "")}{name}", style, GUILayout.Width(entryWidth)))
+                        if (GUILayout.Button($"{(isSelected ? "> " : "")}{name}", style, GUILayout.Width(entryWidth), GUILayout.Height(24f)) && child)
                         {
                             UpdateSelectedObject(child);
                         }
 
-                        if (hasChildren && GUILayout.Button("Open >", GUILayout.Width(60f)))
+                        if (hasChildren && GUILayout.Button("Open >", "hierarchyOpen", GUILayout.Width(60f), GUILayout.Height(24f)) && child)
                         {
                             hierarchyParent = child;
                             hierarchyScrollPos = Vector2.zero;
                         }
                     }
                 }
+                GUILayout.Space(Mathf.Max(0, hierarchyObjectCount - firstVisibleHierarchyIndex - visibleHierarchyRows.Count) * HIERARCHY_ROW_HEIGHT);
             }
             else
             {
                 GUILayout.Label($"No loaded scene selected\nChoose a loaded scene in '{SCENES_TAB}'", "fillMessage");
             }
+        }
+    }
+
+    private void RefreshHierarchyRows(float listHeight)
+    {
+        int objectCount = hierarchyParent ? hierarchyParent.transform.childCount : selectedScene.rootCount;
+        if (cachedHierarchyScene != selectedScene || cachedHierarchyParent != hierarchyParent ||
+            hierarchyObjects.Count != objectCount || Time.realtimeSinceStartup >= nextHierarchyRefresh)
+        {
+            hierarchyObjects.Clear();
+            if (hierarchyParent)
+            {
+                Transform parent = hierarchyParent.transform;
+                for (int i = 0; i < parent.childCount; i++)
+                {
+                    hierarchyObjects.Add(parent.GetChild(i).gameObject);
+                }
+            }
+            else
+            {
+                if (hierarchyObjects.Capacity <= objectCount)
+                {
+                    hierarchyObjects.Capacity = objectCount + 1;
+                }
+                selectedScene.GetRootGameObjects(hierarchyObjects);
+            }
+
+            cachedHierarchyScene = selectedScene;
+            cachedHierarchyParent = hierarchyParent;
+            nextHierarchyRefresh = Time.realtimeSinceStartup + HIERARCHY_REFRESH_INTERVAL;
+        }
+
+        hierarchyObjectCount = hierarchyObjects.Count;
+        int visibleRowCount = Mathf.CeilToInt(listHeight / HIERARCHY_ROW_HEIGHT) + 2;
+        firstVisibleHierarchyIndex = Mathf.Clamp(Mathf.FloorToInt(hierarchyScrollPos.y / HIERARCHY_ROW_HEIGHT) - 1, 0, Mathf.Max(0, hierarchyObjectCount - visibleRowCount));
+        int lastVisibleIndex = Mathf.Min(hierarchyObjectCount, firstVisibleHierarchyIndex + visibleRowCount);
+
+        visibleHierarchyRows.Clear();
+        for (int i = firstVisibleHierarchyIndex; i < lastVisibleIndex; i++)
+        {
+            GameObject child = hierarchyObjects[i];
+            string name = child ? child.name : "<destroyed>";
+            visibleHierarchyRows.Add((child, string.IsNullOrEmpty(name) ? "<no-name>" : name, child && child.transform.childCount > 0));
         }
     }
 
