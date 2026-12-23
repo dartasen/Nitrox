@@ -4,8 +4,6 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
-using Nitrox.Model.DataStructures;
-using NitroxClient.MonoBehaviours;
 using NitroxClient.Unity.Helper;
 using UnityEngine;
 using UWE;
@@ -28,6 +26,8 @@ public sealed class PrefabDebugger : AbstractDebugger
     private const float MIN_PREVIEW_DISTANCE = 0.05f;
     private const float MIN_PREVIEW_RADIUS = 0.01f;
     private const string UNKNOWN_TECH_TYPE = "Unknown";
+    private const string PREFAB_TAB = "Prefab explorer";
+    private const string INSTANCIATED_PREFAB_TAB = "Instantiated prefabs";
 
     private readonly SceneDebugger sceneDebugger;
     private readonly List<string> prefabClassIds = [];
@@ -64,8 +64,8 @@ public sealed class PrefabDebugger : AbstractDebugger
     public PrefabDebugger(SceneDebugger sceneDebugger) : base(WINDOW_ID, 900, "Prefabs", KeyCode.P, true, false, false, GUISkinCreationOptions.DERIVEDCOPY, 850)
     {
         this.sceneDebugger = sceneDebugger;
-        ActiveTab = AddTab("Prefab explorer", RenderPrefabExplorer);
-        AddTab("Instantiated prefabs", RenderInstantiatedPrefabs);
+        ActiveTab = AddTab(PREFAB_TAB, RenderPrefabExplorer);
+        AddTab(INSTANCIATED_PREFAB_TAB, RenderInstantiatedPrefabs);
     }
 
     protected override void Render()
