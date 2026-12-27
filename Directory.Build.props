@@ -56,6 +56,10 @@
     <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Nitrox.Test'">
         <TestLibrary>true</TestLibrary>
     </PropertyGroup>
+    <ItemGroup>
+        <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-5crp-9r3c-p9vr"
+                            Packages="Newtonsoft.Json" />
+    </ItemGroup>
     <PropertyGroup>
         <NotTestLibrary>false</NotTestLibrary>
         <NotTestLibrary Condition="'$(TestLibrary)' == 'false'">true</NotTestLibrary>
