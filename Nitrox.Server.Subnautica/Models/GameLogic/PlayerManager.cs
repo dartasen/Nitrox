@@ -29,6 +29,12 @@ internal sealed partial class PlayerManager(SessionManager sessionManager, BanSe
     private readonly ThreadSafeDictionary<SessionId, PlayerContext> reservations = [];
     private readonly ThreadSafeSet<string> reservedPlayerNames = new("Player"); // "Player" is often used to identify the local player and should not be used by any user
 
+    /// <summary>
+    ///     Keeps <see cref="reservations" />, <see cref="connectedPlayersBySessionId" /> and <see cref="reservedPlayerNames" /> consistent with each other.
+    ///     Sessions are reserved, joined and cleaned up from different threads.
+    /// </summary>
+    private readonly Lock playerStateLock = new();
+
     private readonly SessionManager sessionManager = sessionManager;
     private readonly BanService banService = banService;
     private readonly IOptions<SubnauticaServerOptions> options = options;
@@ -99,84 +105,98 @@ internal sealed partial class PlayerManager(SessionManager sessionManager, BanSe
 
         string playerName = authenticationContext.Username;
 
-        allPlayersByName.TryGetValue(playerName, out Player? player);
-        if (player?.IsPermaDeath == true && options.Value.IsHardcore())
+        lock (playerStateLock)
         {
-            MultiplayerSessionReservationState rejectedState = MultiplayerSessionReservationState.REJECTED | MultiplayerSessionReservationState.HARDCORE_PLAYER_DEAD;
-            return new MultiplayerSessionReservation(sessionId, rejectedState);
+            allPlayersByName.TryGetValue(playerName, out Player? player);
+            if (player?.IsPermaDeath == true && options.Value.IsHardcore())
+            {
+                MultiplayerSessionReservationState rejectedState = MultiplayerSessionReservationState.REJECTED | MultiplayerSessionReservationState.HARDCORE_PLAYER_DEAD;
+                return new MultiplayerSessionReservation(sessionId, rejectedState);
+            }
+
+            // The session can be removed while this request is processed, in which case nothing would clean up the reservation.
+            if (!sessionManager.IsConnected(sessionId))
+            {
+                return new MultiplayerSessionReservation(sessionId, MultiplayerSessionReservationState.REJECTED, "The connection to the server was lost.");
+            }
+
+            if (reservations.ContainsKey(sessionId) || connectedPlayersBySessionId.ContainsKey(sessionId))
+            {
+                return new MultiplayerSessionReservation(sessionId, MultiplayerSessionReservationState.REJECTED, "This connection already has a player reservation.");
+            }
+
+            if (!reservedPlayerNames.Add(playerName))
+            {
+                MultiplayerSessionReservationState rejectedState = MultiplayerSessionReservationState.REJECTED | MultiplayerSessionReservationState.UNIQUE_PLAYER_NAME_CONSTRAINT_VIOLATED;
+                return new MultiplayerSessionReservation(sessionId, rejectedState);
+            }
+
+            bool hasSeenPlayerBefore = player != null;
+            NitroxId playerNitroxId = hasSeenPlayerBefore ? player.GameObjectId : new NitroxId();
+            SubnauticaGameMode gameMode = hasSeenPlayerBefore ? player.GameMode : options.Value.GameMode;
+            IntroCinematicMode introCinematicMode = hasSeenPlayerBefore ? IntroCinematicMode.COMPLETED : IntroCinematicMode.LOADING;
+            PlayerAnimation animation = new(AnimChangeType.UNDERWATER, AnimChangeState.ON);
+
+            // TODO: At some point, store the muted state of a player
+            PlayerContext playerContext = new(playerName, sessionId, playerNitroxId, !hasSeenPlayerBefore, playerSettings, false, gameMode, null, introCinematicMode, animation);
+
+            reservations.Add(sessionId, playerContext);
         }
-
-        if (reservedPlayerNames.Contains(playerName))
-        {
-            MultiplayerSessionReservationState rejectedState = MultiplayerSessionReservationState.REJECTED | MultiplayerSessionReservationState.UNIQUE_PLAYER_NAME_CONSTRAINT_VIOLATED;
-            return new MultiplayerSessionReservation(sessionId, rejectedState);
-        }
-        reservedPlayerNames.Add(playerName);
-
-        bool hasSeenPlayerBefore = player != null;
-        NitroxId playerNitroxId = hasSeenPlayerBefore ? player.GameObjectId : new NitroxId();
-        SubnauticaGameMode gameMode = hasSeenPlayerBefore ? player.GameMode : options.Value.GameMode;
-        IntroCinematicMode introCinematicMode = hasSeenPlayerBefore ? IntroCinematicMode.COMPLETED : IntroCinematicMode.LOADING;
-        PlayerAnimation animation = new(AnimChangeType.UNDERWATER, AnimChangeState.ON);
-
-        SessionManager.Session session = sessionManager.GetOrCreateSession(endPoint);
-
-        // TODO: At some point, store the muted state of a player
-        PlayerContext playerContext = new(playerName, session.Id, playerNitroxId, !hasSeenPlayerBefore, playerSettings, false, gameMode, null, introCinematicMode, animation);
-
-        reservations.Add(session.Id, playerContext);
 
         return new MultiplayerSessionReservation(sessionId);
     }
 
     public Player CreatePlayerData(SessionId sessionId, out bool wasBrandNewPlayer)
     {
-        PlayerContext playerContext = reservations[sessionId];
-        Validate.NotNull(playerContext);
-
-        wasBrandNewPlayer = playerContext.WasBrandNewPlayer;
-
-        if (!allPlayersByName.TryGetValue(playerContext.PlayerName, out Player player))
+        lock (playerStateLock)
         {
-            player = new Player(++currentPlayerId,
-                                sessionId,
-                                playerContext.PlayerName,
-                                false,
-                                playerContext,
-                                NitroxVector3.Zero,
-                                NitroxQuaternion.Identity,
-                                playerContext.PlayerNitroxId,
-                                Optional.Empty,
-                                options.Value.DefaultPlayerPerm,
-                                new(options.Value.DefaultOxygenValue, options.Value.DefaultMaxOxygenValue, options.Value.DefaultHealthValue, options.Value.DefaultHungerValue, options.Value.DefaultThirstValue, options.Value.DefaultInfectionValue),
-                                options.Value.GameMode,
-                                [],
-                                [],
-                                new Dictionary<string, NitroxId>(),
-                                new Dictionary<string, float>(),
-                                new Dictionary<string, PingInstancePreference>(),
-                                [],
-                                false,
-                                true
-            );
-            allPlayersByName[playerContext.PlayerName] = player;
+            PlayerContext playerContext = reservations[sessionId];
+            Validate.NotNull(playerContext);
+
+            wasBrandNewPlayer = playerContext.WasBrandNewPlayer;
+
+            if (!allPlayersByName.TryGetValue(playerContext.PlayerName, out Player player))
+            {
+                player = new Player(++currentPlayerId,
+                                    sessionId,
+                                    playerContext.PlayerName,
+                                    false,
+                                    playerContext,
+                                    NitroxVector3.Zero,
+                                    NitroxQuaternion.Identity,
+                                    playerContext.PlayerNitroxId,
+                                    Optional.Empty,
+                                    options.Value.DefaultPlayerPerm,
+                                    new(options.Value.DefaultOxygenValue, options.Value.DefaultMaxOxygenValue, options.Value.DefaultHealthValue, options.Value.DefaultHungerValue, options.Value.DefaultThirstValue, options.Value.DefaultInfectionValue),
+                                    options.Value.GameMode,
+                                    [],
+                                    [],
+                                    new Dictionary<string, NitroxId>(),
+                                    new Dictionary<string, float>(),
+                                    new Dictionary<string, PingInstancePreference>(),
+                                    [],
+                                    false,
+                                    true
+                );
+                allPlayersByName[playerContext.PlayerName] = player;
+            }
+            else
+            {
+                player.SessionId = sessionId;
+            }
+
+            connectedPlayersBySessionId.Add(playerContext.SessionId, player);
+
+            // TODO: make a ConnectedPlayer wrapper so this is not stateful
+            player.PlayerContext = playerContext;
+
+            // reconnecting players need to have their cell visibility refreshed
+            player.ClearVisibleCells();
+
+            reservations.Remove(sessionId);
+
+            return player;
         }
-        else
-        {
-            player.SessionId = sessionId;
-        }
-
-        connectedPlayersBySessionId.Add(playerContext.SessionId, player);
-
-        // TODO: make a ConnectedPlayer wrapper so this is not stateful
-        player.PlayerContext = playerContext;
-
-        // reconnecting players need to have their cell visibility refreshed
-        player.ClearVisibleCells();
-
-        reservations.Remove(sessionId);
-
-        return player;
     }
 
     public bool SetPlayerProperty<T>(SessionId sessionId, T value, Action<Player, T> action)
@@ -212,13 +232,21 @@ internal sealed partial class PlayerManager(SessionManager sessionManager, BanSe
 
     public Task OnEventAsync(ISessionCleaner.Args args)
     {
-        reservations.Remove(args.Session.Id);
-        if (!connectedPlayersBySessionId.Remove(args.Session.Id, out Player player))
+        Player? player;
+        lock (playerStateLock)
         {
-            return Task.CompletedTask;
+            // Session can be lost before the player is created, so the name must be released for a pending reservation as well.
+            if (reservations.Remove(args.Session.Id, out PlayerContext? reservation))
+            {
+                reservedPlayerNames.Remove(reservation.PlayerName);
+            }
+            if (!connectedPlayersBySessionId.Remove(args.Session.Id, out player))
+            {
+                return Task.CompletedTask;
+            }
+            reservedPlayerNames.Remove(player.Name);
+            player.IsOnline = false;
         }
-        reservedPlayerNames.Remove(player.Name);
-        player.IsOnline = false;
         logger.ZLogInformation($"{player.Name} left the game");
         return Task.CompletedTask;
     }
