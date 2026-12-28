@@ -6,6 +6,7 @@ using System.Runtime.Serialization;
 using System.Text;
 using Newtonsoft.Json;
 using Nitrox.Model.DataStructures;
+using Nitrox.Server.Subnautica.Models.Administration;
 using Nitrox.Server.Subnautica.Models.AppEvents;
 using Nitrox.Server.Subnautica.Models.AppEvents.Core;
 using Nitrox.Server.Subnautica.Models.Serialization;
@@ -14,12 +15,12 @@ using Nitrox.Server.Subnautica.Models.Serialization.World;
 namespace Nitrox.Server.Subnautica.Services;
 
 /// <summary>
-///     Tracks IP bans. Keeps its own save file (independent from <see cref="WorldService" />'s
+///     Tracks IP and P2P user bans. Keeps its own save file (independent from <see cref="WorldService" />'s
 ///     save/load cycle) so that old saves created before this feature existed keep loading fine.
 /// </summary>
 internal sealed class BanService(ServerJsonSerializer serializer, IOptions<ServerStartOptions> startOptions, ILogger<BanService> logger) : BackgroundService, ISaveState
 {
-    private readonly ThreadSafeDictionary<IPAddress, BanEntry> bansByIp = [];
+    private readonly ThreadSafeDictionary<BanSubject, BanEntry> bansBySubject = [];
     private readonly SemaphoreSlim expiryReschedule = new(0, 1);
     private readonly TaskCompletionSource loaded = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -39,22 +40,22 @@ internal sealed class BanService(ServerJsonSerializer serializer, IOptions<Serve
     }
 
     /// <summary>
-    ///     Returns whether the given IP address currently has an active (non-expired) ban.
+    ///     Returns whether the given subject currently has an active (non-expired) ban.
     /// </summary>
-    public bool IsBanned(IPAddress ip)
+    public bool IsBanned(BanSubject subject)
     {
         loaded.Task.GetAwaiter().GetResult();
-        return bansByIp.TryGetValue(ip, out BanEntry? entry) && !entry.IsExpired;
+        return bansBySubject.TryGetValue(subject, out BanEntry? entry) && !entry.IsExpired;
     }
 
     /// <summary>
     ///     Returns extra detail to show a banned player (the ban reason and, for a temporary ban, when it expires),
-    ///     or <see langword="null" /> when the IP has no active ban.
+    ///     or <see langword="null" /> when the subject has no active ban.
     /// </summary>
-    public string? GetBanRejectionDetail(IPAddress ip)
+    public string? GetBanRejectionDetail(BanSubject subject)
     {
         loaded.Task.GetAwaiter().GetResult();
-        if (!bansByIp.TryGetValue(ip, out BanEntry? entry) || entry.IsExpired)
+        if (!bansBySubject.TryGetValue(subject, out BanEntry? entry) || entry.IsExpired)
         {
             return null;
         }
@@ -82,31 +83,32 @@ internal sealed class BanService(ServerJsonSerializer serializer, IOptions<Serve
     }
 
     /// <summary>
-    ///     Bans an IP address. The player name (if any) is only kept as a label for <c>banlist</c>; enforcement is purely
-    ///     by IP so a rename or a different account behind the same IP stays banned.
+    ///     Bans an IP address or P2P user. The player name (if any) is only kept as a label for <c>banlist</c>; enforcement is
+    ///     purely by subject so a rename or a different account behind the same IP stays banned.
     /// </summary>
-    public async Task BanAsync(IPAddress ip, string? playerName, string? reason, string bannedBy, TimeSpan duration)
+    public async Task BanAsync(BanSubject subject, string? playerName, string? reason, string bannedBy, TimeSpan duration)
     {
         await loaded.Task;
 
         DateTimeOffset bannedAtTime = DateTimeOffset.UtcNow;
         BanEntry entry = new()
         {
-            IP = ip,
+            IP = subject.IP ?? IPAddress.None,
+            P2PUserId = subject.P2PUserId,
             PlayerName = playerName,
             Reason = reason ?? "",
             BannedBy = bannedBy,
             BannedAtUtc = bannedAtTime,
             ExpiresAtUtc = duration == TimeSpan.Zero ? null : bannedAtTime + duration
         };
-        bansByIp[entry.IP] = entry;
+        bansBySubject[entry.Subject] = entry;
         SignalExpiryReschedule();
     }
 
-    public async Task<bool> UnbanAsync(IPAddress ip)
+    public async Task<bool> UnbanAsync(BanSubject subject)
     {
         await loaded.Task;
-        return bansByIp.Remove(ip);
+        return bansBySubject.Remove(subject);
     }
 
     public async Task<IReadOnlyList<BanEntry>> GetActiveBansAsync()
@@ -114,7 +116,7 @@ internal sealed class BanService(ServerJsonSerializer serializer, IOptions<Serve
         await loaded.Task;
 
         RemoveExpiredBans();
-        return bansByIp.Values.ToList();
+        return bansBySubject.Values.ToList();
     }
 
     /// <summary>
@@ -128,7 +130,7 @@ internal sealed class BanService(ServerJsonSerializer serializer, IOptions<Serve
             RemoveExpiredBans();
 
             TimeSpan delay = TimeSpan.FromHours(1);
-            DateTimeOffset[] expiredBans = bansByIp.Values
+            DateTimeOffset[] expiredBans = bansBySubject.Values
                                                    .Where(entry => entry.ExpiresAtUtc.HasValue)
                                                    .Select(entry => entry.ExpiresAtUtc.Value)
                                                    .ToArray();
@@ -158,7 +160,7 @@ internal sealed class BanService(ServerJsonSerializer serializer, IOptions<Serve
         try
         {
             Directory.CreateDirectory(startOptions.Value.GetServerSavePath());
-            serializer.Serialize(FilePath, new BanData { Bans = bansByIp.Values.ToList() });
+            serializer.Serialize(FilePath, new BanData { Bans = bansBySubject.Values.ToList() });
         }
         catch (Exception ex)
         {
@@ -180,9 +182,9 @@ internal sealed class BanService(ServerJsonSerializer serializer, IOptions<Serve
 
     private void RemoveExpiredBans()
     {
-        foreach (BanEntry entry in bansByIp.Values.Where(kv => kv.IsExpired))
+        foreach (BanEntry entry in bansBySubject.Values.Where(kv => kv.IsExpired))
         {
-            bansByIp.Remove(entry.IP);
+            bansBySubject.Remove(entry.Subject);
             logger.ZLogDebug($"A ban expired: {entry}");
         }
     }
@@ -194,7 +196,7 @@ internal sealed class BanService(ServerJsonSerializer serializer, IOptions<Serve
             BanData? data = serializer.Deserialize<BanData>(FilePath);
             foreach (BanEntry entry in data?.Bans ?? [])
             {
-                bansByIp[entry.IP] = entry;
+                bansBySubject[entry.Subject] = entry;
             }
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
@@ -224,6 +226,15 @@ internal sealed class BanService(ServerJsonSerializer serializer, IOptions<Serve
             set => IP = IPAddress.Parse(value);
         }
 
+        /// <summary>
+        ///     Set when the ban is for a player connected through P2P, in which case <see cref="IP" /> isn't used.
+        /// </summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public string? P2PUserId { get; init; }
+
+        [IgnoreDataMember]
+        public BanSubject Subject => BanSubject.From(IP, P2PUserId);
+
         public string? PlayerName { get; init; }
         public string Reason { get; init; } = "";
         public string BannedBy { get; init; } = "";
@@ -233,6 +244,6 @@ internal sealed class BanService(ServerJsonSerializer serializer, IOptions<Serve
         [IgnoreDataMember]
         public bool IsExpired => ExpiresAtUtc.HasValue && ExpiresAtUtc.Value <= DateTimeOffset.UtcNow;
 
-        public override string ToString() => $"[{nameof(PlayerName)}: {(string.IsNullOrEmpty(PlayerName) ? "<empty>" : PlayerName)}, {nameof(IP)}: {IP}, {nameof(BannedBy)}: {BannedBy}, {nameof(BannedAtUtc)}: {BannedAtUtc}, {nameof(Reason)}: {Reason}]";
+        public override string ToString() => $"[{nameof(PlayerName)}: {(string.IsNullOrEmpty(PlayerName) ? "<empty>" : PlayerName)}, {nameof(Subject)}: {Subject}, {nameof(BannedBy)}: {BannedBy}, {nameof(BannedAtUtc)}: {BannedAtUtc}, {nameof(Reason)}: {Reason}]";
     }
 }

@@ -401,3 +401,7 @@ FodyWeavers.xsd
 # JetBrains Rider
 .idea/
 *.sln.iml
+
+# Epic Online Services credentials must never be committed
+Eos.local.props
+EosCredentials.g.cs

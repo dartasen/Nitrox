@@ -118,6 +118,9 @@ internal sealed partial class ServerEntry : ObservableObject
     public partial bool PortForward { get; set; } = serverDefaults.PortForward;
 
     [ObservableProperty]
+    public partial bool EnableP2P { get; set; } = serverDefaults.EnableP2P;
+
+    [ObservableProperty]
     public partial string? Seed { get; set; }
 
     [ObservableProperty]
@@ -262,6 +265,7 @@ internal sealed partial class ServerEntry : ObservableObject
         MaxPlayers = config.MaxConnections;
         Port = config.ServerPort;
         PortForward = config.PortForward;
+        EnableP2P = config.EnableP2P;
         AllowLanDiscovery = config.LanDiscovery;
         AllowCommands = !config.DisableConsole;
         AllowPvP = config.PvpEnabled;

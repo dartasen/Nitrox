@@ -317,6 +317,14 @@
                                 IsChecked="{Binding ServerAutoPortForward}" />
                         </Grid>
                         <Grid>
+                            <TextBlock Text="Enable invite codes (P2P)" />
+                            <CheckBox
+                                Classes="switch"
+                                HorizontalAlignment="Right"
+                                IsChecked="{Binding ServerEnableP2P}"
+                                ToolTip.Tip="Players can join without port forwarding or VPN, using the invite code shown in the server console. The server connects to Epic Online Services for this. Doesn't work on all networks." />
+                        </Grid>
+                        <Grid>
                             <TextBlock Text="Allow LAN Discovery" />
                             <CheckBox
                                 Classes="switch"

@@ -27,7 +27,7 @@ internal sealed class BanListCommand(BanService banService) : ICommandHandler
             string playerName = string.IsNullOrEmpty(ban.PlayerName) ? "?" : ban.PlayerName;
             string expiry = ban.ExpiresAtUtc.HasValue ? $"expires {ban.ExpiresAtUtc.Value:u}" : "permanent";
             string reason = string.IsNullOrEmpty(ban.Reason) ? "" : $" - {ban.Reason}";
-            builder.AppendLine($"{playerName} ({ban.IP}) - {expiry}{reason}");
+            builder.AppendLine($"{playerName} ({ban.Subject}) - {expiry}{reason}");
         }
 
         await context.ReplyAsync(builder.ToString());

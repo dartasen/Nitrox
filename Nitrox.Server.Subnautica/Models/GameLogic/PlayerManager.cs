@@ -12,6 +12,7 @@ using Nitrox.Model.GameLogic.PlayerAnimation;
 using Nitrox.Model.MultiplayerSession;
 using Nitrox.Model.Subnautica.DataStructures.GameLogic;
 using Nitrox.Model.Subnautica.MultiplayerSession;
+using Nitrox.Server.Subnautica.Models.Administration;
 using Nitrox.Server.Subnautica.Models.AppEvents;
 using Nitrox.Server.Subnautica.Models.Communication;
 using Nitrox.Server.Subnautica.Services;
@@ -72,10 +73,11 @@ internal sealed partial class PlayerManager(SessionManager sessionManager, BanSe
         PlayerSettings playerSettings,
         AuthenticationContext authenticationContext)
     {
-        if (banService.IsBanned(endPoint.Address))
+        BanSubject banSubject = BanSubject.From(endPoint.Address, sessionManager.GetP2PUserId(sessionId));
+        if (banService.IsBanned(banSubject))
         {
             MultiplayerSessionReservationState rejectedState = MultiplayerSessionReservationState.REJECTED | MultiplayerSessionReservationState.PLAYER_BANNED;
-            return new MultiplayerSessionReservation(sessionId, rejectedState, banService.GetBanRejectionDetail(endPoint.Address));
+            return new MultiplayerSessionReservation(sessionId, rejectedState, banService.GetBanRejectionDetail(banSubject));
         }
 
         if (sessionManager.GetSessionCount() > options.Value.MaxConnections)

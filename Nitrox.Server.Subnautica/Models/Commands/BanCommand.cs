@@ -15,7 +15,7 @@ namespace Nitrox.Server.Subnautica.Models.Commands;
 internal sealed class BanCommand(PlayerManager playerManager, SessionManager sessionManager, BanService banService, IKickPlayer playerKicker)
     : ICommandHandler<Player, string, TimeSpan>, ICommandHandler<IPAddress, string, TimeSpan>
 {
-    [Description("Bans an online player by their current IP address, kicking them")]
+    [Description("Bans an online player by their current IP address (or P2P user id), kicking them")]
     public async Task Execute(ICommandContext context,
                               [Description("Player to ban")] Player target,
                               [Description("Ban reason")] string reason = "",
@@ -29,7 +29,7 @@ internal sealed class BanCommand(PlayerManager playerManager, SessionManager ses
             return;
         }
 
-        await BanAddressAsync(context, endPoint.Address, target.Name, reason, duration);
+        await BanSubjectAsync(context, BanSubject.From(endPoint.Address, sessionManager.GetP2PUserId(target.SessionId)), target.Name, reason, duration);
     }
 
     [Description("Bans a raw IP address, kicking anyone currently connected from it")]
@@ -38,31 +38,31 @@ internal sealed class BanCommand(PlayerManager playerManager, SessionManager ses
                               [Description("Ban reason")] string reason = "",
                               [Description("Duration like 30m/12h/7d/2w, omit for permanent")]
                               TimeSpan duration = default) =>
-        await BanAddressAsync(context, target, null, reason, duration);
+        await BanSubjectAsync(context, new BanSubject(target), null, reason, duration);
 
     /// <summary>
-    ///     Bans an IP address. Every player currently connected from that IP is kicked; the ban itself is purely
-    ///     IP-based so reconnecting under a different name stays blocked.
+    ///     Bans an IP address or P2P user. Every player currently connected from it is kicked; the ban itself doesn't use the
+    ///     player name so reconnecting under a different name stays blocked.
     /// </summary>
-    private async Task BanAddressAsync(ICommandContext context, IPAddress ip, string? label, string? reason, TimeSpan duration)
+    private async Task BanSubjectAsync(ICommandContext context, BanSubject subject, string? label, string? reason, TimeSpan duration)
     {
-        Player[] connectedFromIp = playerManager.GetConnectedPlayers()
-                                                .Where(player => ip.Equals(sessionManager.GetEndPoint(player.SessionId)?.Address))
-                                                .ToArray();
-        if (connectedFromIp.Any(player => context.OriginId == player.SessionId))
+        Player[] connectedFromSubject = playerManager.GetConnectedPlayers()
+                                                     .Where(player => IsConnectedFrom(player, subject))
+                                                     .ToArray();
+        if (connectedFromSubject.Any(player => context.OriginId == player.SessionId))
         {
             await context.ReplyAsync("You can't ban yourself");
             return;
         }
-        Player outranking = connectedFromIp.FirstOrDefault(player => context.Permissions <= player.Permissions);
+        Player outranking = connectedFromSubject.FirstOrDefault(player => context.Permissions <= player.Permissions);
         if (outranking != null)
         {
             await context.ReplyAsync($"You're not allowed to ban {outranking.Name}");
             return;
         }
-        if (NitroxEnvironment.IsReleaseMode && ip.IsPrivate())
+        if (NitroxEnvironment.IsReleaseMode && subject.IP?.IsPrivate() == true)
         {
-            Player? player = connectedFromIp.FirstOrDefault();
+            Player? player = connectedFromSubject.FirstOrDefault();
             if (player != null)
             {
                 await context.ReplyAsync($"Player '{player.Name}' connected with a private IP address and can't be banned");
@@ -74,17 +74,21 @@ internal sealed class BanCommand(PlayerManager playerManager, SessionManager ses
             return;
         }
 
-        label ??= connectedFromIp.Length == 1 ? connectedFromIp[0].Name : null;
+        label ??= connectedFromSubject.Length == 1 ? connectedFromSubject[0].Name : null;
         reason = reason?.Trim();
-        await banService.BanAsync(ip, label, reason, context.OriginName, duration);
-        foreach (Player player in connectedFromIp.Where(player => player.IsOnline))
+        await banService.BanAsync(subject, label, reason, context.OriginName, duration);
+        foreach (Player player in connectedFromSubject.Where(player => player.IsOnline))
         {
             await playerKicker.KickPlayer(player.SessionId, string.IsNullOrEmpty(reason) ? "Banned" : $"Banned: {reason}");
         }
 
         string durationText = duration != TimeSpan.Zero ? $"for {duration}" : "permanently";
         string reasonText = string.IsNullOrEmpty(reason) ? "" : $" - {reason}";
-        string targetText = string.IsNullOrEmpty(label) ? ip.ToString() : $"{label} ({ip})";
+        string targetText = string.IsNullOrEmpty(label) ? subject.ToString() : $"{label} ({subject})";
         await context.ReplyAsync($"Banned {targetText} {durationText}{reasonText}");
     }
+
+    private bool IsConnectedFrom(Player player, BanSubject subject) =>
+        sessionManager.GetEndPoint(player.SessionId) is { } endPoint &&
+        BanSubject.From(endPoint.Address, sessionManager.GetP2PUserId(player.SessionId)) == subject;
 }

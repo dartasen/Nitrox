@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using NitroxClient.GameLogic.Settings;
 using NitroxClient.MonoBehaviours.Gui.MainMenu.ServerJoin;
+using Nitrox.Model.Networking.P2P;
 using Nitrox.Model.Serialization;
 using TMPro;
 using UnityEngine;
@@ -47,7 +48,12 @@ public class MainMenuServerButton : MonoBehaviour
         Destroy(tmp.GetComponent<TranslationLiveUpdate>());
         StringBuilder buttonText = new(Language.main.Get("Nitrox_ConnectTo"));
         buttonText.Append(" <b>").Append(serverName).AppendLine("</b>");
-        if (NitroxPrefs.HideIp.Value)
+        if (InviteCode.TryParse(ip, out InviteCode? code))
+        {
+            // Not the secret, as it could be seen on screenshots or streams.
+            buttonText.Append(Language.main.Get("Nitrox_P2P_InviteCode")).Append(" ").Append(NitroxPrefs.HideIp.Value ? "********" : $"…{code.HostId[^6..]}");
+        }
+        else if (NitroxPrefs.HideIp.Value)
         {
             buttonText.AppendLine("***.***.***.***:*****");
         }
@@ -169,6 +175,18 @@ public class MainMenuServerButton : MonoBehaviour
         if (!MainMenuServerListPanel.Main)
         {
             Log.Error("MainMenuServerListPanel is not instantiated although OpenJoinServerMenuAsync is called.");
+            return;
+        }
+
+        if (InviteCode.TryParse(serverIp, out InviteCode? code))
+        {
+            MainMenuNotificationPanel.ShowLoading();
+            await JoinServerBackend.StartMultiplayerClientAsync(code);
+            return;
+        }
+        if (InviteCode.IsUnsupportedVersion(serverIp))
+        {
+            Log.InGame(Language.main.Get("Nitrox_P2P_UnsupportedInviteCode"));
             return;
         }
 

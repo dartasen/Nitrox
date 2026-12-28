@@ -179,7 +179,7 @@ internal sealed class JoiningManager(
         player.Permissions = options.Value.DefaultPlayerPerm;
 
         // Make players on localhost admin by default.
-        if (options.Value.LocalhostIsAdmin && sessionManager.GetEndPoint(sessionId)?.Address.IsLocalhost() == true)
+        if (options.Value.LocalhostIsAdmin && sessionManager.IsOnHostMachine(sessionId))
         {
             logger.ZLogInformation($"Granted admin to '{player.Name}' because they're playing on the host machine");
             player.Permissions = Perms.ADMIN;

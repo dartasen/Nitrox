@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using AssetsTools.NET;
 using AssetsTools.NET.Extra;
 using Newtonsoft.Json;
@@ -279,6 +280,7 @@ internal sealed class PrefabPlaceholderGroupsResource(SubnauticaAssetsManager as
         // Now use the bundle paths and the hashes to find out which items from the catalog are important
         // We fill prefabPlaceholdersGroupPaths and RandomPossibilitiesByClassId when we find objects with a SpawnRandom
         ConcurrentDictionary<string, string[]> prefabPlaceholdersGroupPaths = new();
+        int scannedCount = 0;
         Parallel.ForEach(addressableCatalog, keyValuePair =>
         {
             string[] assetPaths = keyValuePair.Value;
@@ -319,6 +321,7 @@ internal sealed class PrefabPlaceholderGroupsResource(SubnauticaAssetsManager as
             }
 
             managerInst.UnloadAll();
+            LogCacheProgress("step 1 of 2", Interlocked.Increment(ref scannedCount), addressableCatalog.Count);
         });
 
         return prefabPlaceholdersGroupPaths;
@@ -329,6 +332,7 @@ internal sealed class PrefabPlaceholderGroupsResource(SubnauticaAssetsManager as
     {
         ConcurrentDictionary<string, PrefabPlaceholdersGroupAsset> prefabPlaceholderGroupsByGroupClassId = new();
 
+        int processedCount = 0;
         SubnauticaAssetsManager amClone = am.Clone();
         Parallel.ForEach(prefabPlaceholdersGroupPaths, keyValuePair =>
         {
@@ -342,8 +346,21 @@ internal sealed class PrefabPlaceholderGroupsResource(SubnauticaAssetsManager as
             {
                 throw new InvalidOperationException($"Couldn't add item to {nameof(prefabPlaceholderGroupsByGroupClassId)}");
             }
+            LogCacheProgress("step 2 of 2", Interlocked.Increment(ref processedCount), prefabPlaceholdersGroupPaths.Count);
         });
         return prefabPlaceholderGroupsByGroupClassId;
+    }
+
+    /// <summary>
+    ///     Logs each time that another quarter of the items is done.
+    /// </summary>
+    private void LogCacheProgress(string step, int done, int total)
+    {
+        int quarter = done * 4 / total;
+        if (quarter > (done - 1) * 4 / total)
+        {
+            logger.ZLogInformation($"Building cache, {step:@Step}: {quarter * 25:@Percentage}%");
+        }
     }
 
     private PrefabPlaceholdersGroupAsset GetAndCachePrefabPlaceholdersGroupOfBundle(SubnauticaAssetsManager amInst, AssetsFileInstance assetFileInst, string classId, AddressableCatalogDictionary addressableCatalog,

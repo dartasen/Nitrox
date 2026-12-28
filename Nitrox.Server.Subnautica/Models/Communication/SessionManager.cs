@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Net;
 using Nitrox.Model.Core;
+using Nitrox.Model.Networking.P2P;
 using Nitrox.Server.Subnautica.Models.AppEvents;
 
 namespace Nitrox.Server.Subnautica.Models.Communication;
@@ -11,9 +12,10 @@ namespace Nitrox.Server.Subnautica.Models.Communication;
 ///     A session id will be reused when connections are lost. It will take at least 10 minutes before a session id is
 ///     reused to prevent impersonation and other bugs.
 /// </summary>
-internal sealed class SessionManager(ISessionCleaner.Trigger sessionCleanTrigger, ILogger<SessionManager> logger)
+internal sealed class SessionManager(ISessionCleaner.Trigger sessionCleanTrigger, P2PPeerRegistry p2pPeerRegistry, ILogger<SessionManager> logger)
 {
     private readonly ILogger<SessionManager> logger = logger;
+    private readonly P2PPeerRegistry p2pPeerRegistry = p2pPeerRegistry;
     private readonly Queue<(TimeSpan ReturnedTimeStamp, SessionId Id)> returnedSessionIds = [];
     private readonly ISessionCleaner.Trigger sessionCleanTrigger = sessionCleanTrigger;
     private readonly Dictionary<EndpointKey, SessionId> sessionIdByEndpoint = [];
@@ -57,7 +59,7 @@ internal sealed class SessionManager(ISessionCleaner.Trigger sessionCleanTrigger
                 id = NextSessionId;
                 if (sessionIdByEndpoint.TryAdd(key, id))
                 {
-                    session = new Session(id, endPoint);
+                    session = new Session(id, endPoint, p2pPeerRegistry.GetPeerId(endPoint));
                     sessions.Add(id, session);
                     created = true;
                 }
@@ -79,6 +81,32 @@ internal sealed class SessionManager(ISessionCleaner.Trigger sessionCleanTrigger
             sessions.TryGetValue(sessionId, out Session session);
             return session?.EndPoint;
         }
+    }
+
+    /// <summary>
+    ///     Returns the P2P user id of the player or null if the player isn't connected through a P2P tunnel.
+    /// </summary>
+    public string? GetP2PUserId(SessionId sessionId)
+    {
+        lock (sessionLock)
+        {
+            sessions.TryGetValue(sessionId, out Session session);
+            return session?.P2PUserId;
+        }
+    }
+
+    /// <summary>
+    ///     Returns true if the player runs the game on the same machine as this server. Checking the IP address isn't enough
+    ///     because P2P tunnels end on this machine.
+    /// </summary>
+    public bool IsOnHostMachine(SessionId sessionId)
+    {
+        Session session;
+        lock (sessionLock)
+        {
+            sessions.TryGetValue(sessionId, out session);
+        }
+        return session is { P2PUserId: null } && session.EndPoint.Address.IsLocalhost();
     }
 
     public bool IsConnected(SessionId sessionId)
@@ -119,7 +147,10 @@ internal sealed class SessionManager(ISessionCleaner.Trigger sessionCleanTrigger
 
     private EndpointKey ToKey(IPEndPoint endPoint) => new(endPoint.Address, (ushort)endPoint.Port);
 
-    public record Session(SessionId Id, IPEndPoint EndPoint);
+    /// <param name="Id">The session id.</param>
+    /// <param name="EndPoint">The remote address, or the server's end of the tunnel if connected through P2P.</param>
+    /// <param name="P2PUserId">Only set if the player is connected through P2P.</param>
+    public record Session(SessionId Id, IPEndPoint EndPoint, string? P2PUserId = null);
 
     private record EndpointKey(IPAddress Address, ushort Port);
 }

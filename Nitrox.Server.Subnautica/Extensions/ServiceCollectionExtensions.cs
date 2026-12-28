@@ -4,6 +4,7 @@ using AssetsTools.NET.Extra;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Nitrox.Model.Constants;
+using Nitrox.Model.Networking.P2P;
 using Nitrox.Model.Packets.Core;
 using Nitrox.Model.Subnautica.DataStructures.GameLogic;
 using Nitrox.Model.Subnautica.DataStructures.GameLogic.Entities;
@@ -165,6 +166,7 @@ internal static partial class ServiceCollectionExtensions
                     .AddSingleton<JoiningManager>()
                     .AddSingleton<BuildingManager>()
                     .AddSingleton<PlayerManager>()
+                    .AddSingleton<P2PPeerRegistry>()
                     .AddSingleton<SessionManager>()
                     .AddSingleton<SleepManager>()
                     .AddSingleton<StoryManager>()

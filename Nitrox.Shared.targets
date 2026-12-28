@@ -105,6 +105,32 @@
               ContinueOnError="ErrorAndContinue" />
     </Target>
 
+    <!-- Copy Epic Online Services libraries for the server and for the game, which can be a Windows process on Linux (Proton) -->
+    <Target Name="_NitroxCopyEosLibraries" AfterTargets="$(_NitroxMoveDependenciesToLibTaskName)" Condition="'$(NitroxHasEos)' == 'true'">
+        <PropertyGroup>
+            <_EosSdkPath>$(MSBuildThisFileDirectory)Nitrox.Eos/Sdk/</_EosSdkPath>
+            <!-- Without runtime identifier, the build is for the current machine -->
+            <_EosTarget>$(RuntimeIdentifier)</_EosTarget>
+            <_EosTarget Condition="'$(_EosTarget)' == '' And $(_IsWindows)">win</_EosTarget>
+            <_EosTarget Condition="'$(_EosTarget)' == '' And $(_IsLinux)">linux</_EosTarget>
+            <_EosTarget Condition="'$(_EosTarget)' == '' And $(_IsMacOS)">osx</_EosTarget>
+        </PropertyGroup>
+        <ItemGroup>
+            <!-- The game is always x64 on Windows -->
+            <_EosLibrary Include="$(_EosSdkPath)EOSSDK-Win64-Shipping.dll" Condition="$(_EosTarget.StartsWith('win')) Or $(_EosTarget.StartsWith('linux'))" />
+            <_EosLibrary Include="$(_EosSdkPath)EOSSDK-Win64-Shippingarm64.dll" Condition="'$(_EosTarget)' == 'win' Or '$(_EosTarget)' == 'win-arm64'" />
+            <_EosLibrary Include="$(_EosSdkPath)libEOSSDK-Linux-Shipping.so" Condition="'$(_EosTarget)' == 'linux' Or '$(_EosTarget)' == 'linux-x64'" />
+            <_EosLibrary Include="$(_EosSdkPath)libEOSSDK-LinuxArm64-Shipping.so" Condition="'$(_EosTarget)' == 'linux' Or '$(_EosTarget)' == 'linux-arm64'" />
+            <_EosLibrary Include="$(_EosSdkPath)libEOSSDK-Mac-Shipping.dylib" Condition="$(_EosTarget.StartsWith('osx'))" />
+            <_EosLibrary Include="$(_EosSdkPath)ThirdPartySoftwareNotice.txt" />
+        </ItemGroup>
+        <Copy SourceFiles="@(_EosLibrary)"
+              DestinationFolder="$(TargetDir)lib/eos/"
+              SkipUnchangedFiles="True"
+              Retries="3"
+              RetryDelayMilliseconds="100" />
+    </Target>
+
     <!-- Remove our lib folder when we're using the solution/project clean -->
     <Target Name="_NitroxClean" AfterTargets="Clean">
         <Message Importance="High"

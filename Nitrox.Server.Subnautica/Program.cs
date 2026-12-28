@@ -3,8 +3,10 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Nitrox.Eos;
 using Nitrox.Model.Core;
 using Nitrox.Model.Networking;
+using Nitrox.Model.Networking.P2P;
 using Nitrox.Model.Platforms.Discovery;
 using Nitrox.Server.Subnautica.Models;
 using Nitrox.Server.Subnautica.Models.Factories;
@@ -19,12 +21,12 @@ internal sealed class Program
     private static ServerStartOptions startOptions = null!;
     private static readonly Stopwatch serverStartStopWatch = new();
 
-    private static async Task Main(string[] args)
+    private static void Main(string[] args)
     {
         AppDomain.CurrentDomain.AssemblyResolve += AssemblyResolver.Handler;
         AppDomain.CurrentDomain.ReflectionOnlyAssemblyResolve += AssemblyResolver.Handler;
 
-        await StartupHostAsync(args);
+        Run(args);
     }
 
     /// <summary>
@@ -35,6 +37,8 @@ internal sealed class Program
     ///     See <a href="https://stackoverflow.com/a/6089153/1277156">https://stackoverflow.com/a/6089153/1277156</a>
     /// </remarks>
     [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void Run(string[] args) => EosMainThread.Wait(StartupHostAsync(args));
+
     private static async Task StartupHostAsync(string[] args)
     {
         serverStartStopWatch.Start();
@@ -117,6 +121,12 @@ internal sealed class Program
                .AddHostedSingletonService<MemoryService>()
                .AddHostedSingletonService<RestartService>()
                .AddHostedSingletonService<BanService>()
+               .AddSingleton<IP2PTransport>(provider =>
+               {
+                   ILogger logger = provider.GetRequiredService<ILoggerFactory>().CreateLogger<IP2PTransport>();
+                   return EosTransportFactory.Create(message => logger.ZLogWarning($"{message}"));
+               })
+               .AddHostedSingletonService<P2PService>()
                .AddHostedSingletonService<IProgressReporter, ServerLoadingProgressService>()
                .AddSingleton<RandomFactory>()
                .AddSingleton<NtpSyncer>()

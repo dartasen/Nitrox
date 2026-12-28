@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using FMODUnity;
 using Nitrox.Model.Constants;
+using Nitrox.Model.Networking.P2P;
 using Nitrox.Model.Serialization;
 using TMPro;
 using UnityEngine;
@@ -47,6 +48,7 @@ public class MainMenuCreateServerPanel : MonoBehaviour, uGUI_INavigableIconGrid,
         GameObject serverAddress = Instantiate(inputFieldBlueprint, transform, false);
         serverAddress.transform.localPosition = new Vector3(-160, 225, 0);
         serverAddressInput = serverAddress.GetComponent<TMP_InputField>();
+        serverAddressInput.characterLimit = 0; // Invite codes are long
         serverAddressInput.placeholder.GetComponent<TranslationLiveUpdate>().translationKey = Language.main.Get("Nitrox_AddServer_AddressPlaceholder");
         GameObject serverAddressDesc = Instantiate(generalTextRef, serverAddress.transform, false);
         serverAddressDesc.transform.localPosition = new Vector3(-200, 0, 0);
@@ -91,6 +93,11 @@ public class MainMenuCreateServerPanel : MonoBehaviour, uGUI_INavigableIconGrid,
         string serverNameText = serverNameInput.text.Trim();
         string serverHostText = serverAddressInput.text.Trim();
         string serverPortText = serverPortInput.text.Trim();
+        if (InviteCode.TryParse(serverHostText, out _))
+        {
+            // Not used by invite codes, but the server list expects it.
+            serverPortText = SubnauticaServerConstants.DEFAULT_PORT.ToString();
+        }
 
         if (string.IsNullOrWhiteSpace(serverNameText) ||
             !IsValidDnsOrIp(serverHostText) ||

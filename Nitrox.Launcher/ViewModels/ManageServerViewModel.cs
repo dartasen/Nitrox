@@ -31,7 +31,7 @@ internal partial class ManageServerViewModel : RoutableViewModelBase, IServerVie
 {
     private readonly string[] advancedSettingsDeniedFields =
     [
-        "password", "filename", nameof(Config.ServerPort), nameof(Config.MaxConnections), nameof(Config.PortForward), nameof(Config.SaveInterval), nameof(Config.Seed), nameof(Config.GameMode), nameof(Config.DisableConsole),
+        "password", "filename", nameof(Config.ServerPort), nameof(Config.MaxConnections), nameof(Config.PortForward), nameof(Config.EnableP2P), nameof(Config.SaveInterval), nameof(Config.Seed), nameof(Config.GameMode), nameof(Config.DisableConsole),
         nameof(Config.LanDiscovery), nameof(Config.DefaultPlayerPerm), nameof(Config.KeepInventoryOnDeath), nameof(Config.PvpEnabled)
     ];
 
@@ -72,6 +72,10 @@ internal partial class ManageServerViewModel : RoutableViewModelBase, IServerVie
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(UndoCommand), nameof(BackCommand), nameof(RestoreBackupCommand), nameof(StartServerCommand))]
     public partial Perms ServerDefaultPlayerPerm { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(UndoCommand), nameof(BackCommand), nameof(RestoreBackupCommand), nameof(StartServerCommand))]
+    public partial bool ServerEnableP2P { get; set; }
 
     [ObservableProperty]
     public partial bool ServerEmbedded { get; set; }
@@ -195,6 +199,7 @@ internal partial class ManageServerViewModel : RoutableViewModelBase, IServerVie
         ServerPlayerCount = Server.PlayerCount;
         ServerPort = Server.Port;
         ServerAutoPortForward = Server.PortForward;
+        ServerEnableP2P = Server.EnableP2P;
         ServerAllowLanDiscovery = Server.AllowLanDiscovery;
         ServerAllowCommands = Server.AllowCommands;
         ServerAllowPvP = Server.AllowPvP;
@@ -213,6 +218,7 @@ internal partial class ManageServerViewModel : RoutableViewModelBase, IServerVie
                                   ServerPlayerCount != Server.PlayerCount ||
                                   ServerPort != Server.Port ||
                                   ServerAutoPortForward != Server.PortForward ||
+                                  ServerEnableP2P != Server.EnableP2P ||
                                   ServerAllowLanDiscovery != Server.AllowLanDiscovery ||
                                   ServerAllowCommands != Server.AllowCommands ||
                                   ServerAllowPvP != Server.AllowPvP ||
@@ -271,6 +277,7 @@ internal partial class ManageServerViewModel : RoutableViewModelBase, IServerVie
         Server.PlayerCount = ServerPlayerCount;
         Server.Port = ServerPort;
         Server.PortForward = ServerAutoPortForward;
+        Server.EnableP2P = ServerEnableP2P;
         Server.AllowLanDiscovery = ServerAllowLanDiscovery;
         Server.AllowCommands = ServerAllowCommands;
         Server.AllowPvP = ServerAllowPvP;
@@ -285,6 +292,7 @@ internal partial class ManageServerViewModel : RoutableViewModelBase, IServerVie
         config.MaxConnections = (byte)Server.MaxPlayers;
         config.ServerPort = (ushort)Server.Port;
         config.PortForward = Server.PortForward;
+        config.EnableP2P = Server.EnableP2P;
         config.LanDiscovery = Server.AllowLanDiscovery;
         config.DisableConsole = !Server.AllowCommands;
         config.PvpEnabled = Server.AllowPvP;
@@ -321,6 +329,7 @@ internal partial class ManageServerViewModel : RoutableViewModelBase, IServerVie
         ServerPlayerCount = Server.PlayerCount;
         ServerPort = Server.Port;
         ServerAutoPortForward = Server.PortForward;
+        ServerEnableP2P = Server.EnableP2P;
         ServerAllowLanDiscovery = Server.AllowLanDiscovery;
         ServerAllowCommands = Server.AllowCommands;
         ServerAllowPvP = Server.AllowPvP;

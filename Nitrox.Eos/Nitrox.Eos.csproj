@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFrameworks>net472;net11.0</TargetFrameworks>
+        <IsTrimmable>false</IsTrimmable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Nitrox.Model\Nitrox.Model.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- Has its own project, see README.md -->
+        <Compile Remove="Sdk/**" />
+        <EmbeddedResource Remove="Sdk/**" />
+        <None Remove="Sdk/**" />
+    </ItemGroup>
+
+    <!-- Without credentials, the project builds but P2P is unavailable. See README.md. -->
+    <PropertyGroup Condition="'$(NitroxHasEos)' == 'true'">
+        <DefineConstants>$(DefineConstants);NITROX_EOS</DefineConstants>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(NitroxHasEos)' == 'true'">
+        <Reference Include="EosSdk">
+            <HintPath>Sdk/EosSdk.dll</HintPath>
+        </Reference>
+    </ItemGroup>
+
+    <Target Name="_NitroxGenerateEosCredentials" BeforeTargets="BeforeCompile;CoreCompile" Condition="'$(NitroxHasEos)' == 'true'">
+        <Error Code="NX-301"
+               Text="Some Epic Online Services credentials are missing. Set all or none of EOS_PRODUCT_ID, EOS_SANDBOX_ID, EOS_DEPLOYMENT_ID, EOS_CLIENT_ID and EOS_CLIENT_SECRET. See Nitrox.Eos/README.md."
+               Condition="'$(EOS_PRODUCT_ID)' == '' Or '$(EOS_SANDBOX_ID)' == '' Or '$(EOS_DEPLOYMENT_ID)' == '' Or '$(EOS_CLIENT_ID)' == '' Or '$(EOS_CLIENT_SECRET)' == ''" />
+        <PropertyGroup>
+            <!-- IntermediateOutputPath isn't known outside of targets. The file has secrets, so it must stay in the ignored obj directory. -->
+            <_EosCredentialsFile>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)EosCredentials.g.cs</_EosCredentialsFile>
+            <_EosCredentialsContent>
+                <![CDATA[// Generated on build
+namespace Nitrox.Eos;
+
+internal static class EosCredentials
+{
+    public const string PRODUCT_ID = "$(EOS_PRODUCT_ID)";
+    public const string SANDBOX_ID = "$(EOS_SANDBOX_ID)";
+    public const string DEPLOYMENT_ID = "$(EOS_DEPLOYMENT_ID)";
+    public const string CLIENT_ID = "$(EOS_CLIENT_ID)";
+    public const string CLIENT_SECRET = "$(EOS_CLIENT_SECRET)";
+}
+]]>
+            </_EosCredentialsContent>
+        </PropertyGroup>
+        <WriteLinesToFile File="$(_EosCredentialsFile)" Lines="$([MSBuild]::Escape($(_EosCredentialsContent)))" Overwrite="true" WriteOnlyWhenDifferent="true" />
+        <ItemGroup>
+            <Compile Include="$(_EosCredentialsFile)" />
+            <FileWrites Include="$(_EosCredentialsFile)" />
+        </ItemGroup>
+    </Target>
+</Project>

@@ -56,6 +56,9 @@ public sealed partial class SubnauticaServerOptions
     [PropertyDescription("If set to true, the server will try to open ports on your router via UPnP")]
     public bool PortForward { get; set; } = true;
 
+    [PropertyDescription("If set to true, players can join with an invite code (see server console) without port forwarding or VPN. This contacts Epic Online Services. Doesn't work on all networks.")]
+    public bool EnableP2P { get; set; }
+
     [PropertyDescription("Determines whether the server will listen for and reply to LAN discovery requests.")]
     public bool LanDiscovery { get; set; } = true;
 

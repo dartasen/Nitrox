@@ -12,6 +12,7 @@
   </Folder>
   <Project Path="Nitrox.Launcher/Nitrox.Launcher.csproj" />
   <Project Path="Nitrox.Assets.Subnautica/Nitrox.Assets.Subnautica.shproj" />
+  <Project Path="Nitrox.Eos/Nitrox.Eos.csproj" />
   <Project Path="Nitrox.Model.Subnautica/Nitrox.Model.Subnautica.csproj" />
   <Project Path="Nitrox.Model/Nitrox.Model.csproj" />
   <Project Path="Nitrox.Server.Subnautica/Nitrox.Server.Subnautica.csproj" />

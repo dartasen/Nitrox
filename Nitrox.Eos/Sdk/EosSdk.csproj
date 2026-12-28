@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+        Not part of the solution. Updates the files in this directory from a new version of the EOS C# SDK:
+        dotnet build Nitrox.Eos/Sdk/EosSdk.csproj -c Release -p:EosSdkPath=/path/to/EOS-SDK-CSharp
+    -->
+    <PropertyGroup>
+        <TargetFramework>netstandard2.0</TargetFramework>
+        <EnableDefaultItems>false</EnableDefaultItems>
+        <GenerateDocumentationFile>false</GenerateDocumentationFile>
+        <Company>Epic Games, Inc.</Company>
+        <Authors>Epic Games, Inc.</Authors>
+        <Copyright>Copyright Epic Games, Inc. All Rights Reserved.</Copyright>
+        <Product>Epic Online Services C# SDK</Product>
+        <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+        <!-- With dynamic bindings, the platform define only affects the names of exports, which are the same on all 64-bit platforms. -->
+        <DefineConstants>$(DefineConstants);EOS_DYNAMIC_BINDINGS;EOS_PLATFORM_LINUX_64</DefineConstants>
+        <!-- Not our code -->
+        <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+        <EnableNETAnalyzers>false</EnableNETAnalyzers>
+        <WarningLevel>0</WarningLevel>
+        <!-- Avoids leaking local paths -->
+        <DebugType>none</DebugType>
+        <PathMap>$(EosSdkPath)=EosSdk,$(MSBuildProjectDirectory)=EosSdk</PathMap>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Compile Include="$(EosSdkPath)/SDK/Source/**/*.cs" />
+        <_EosFile Include="$(EosSdkPath)/SDK/Bin/EOSSDK-Win64-Shipping.dll" />
+        <_EosFile Include="$(EosSdkPath)/SDK/Bin/EOSSDK-Win64-Shippingarm64.dll" />
+        <_EosFile Include="$(EosSdkPath)/SDK/Bin/libEOSSDK-Linux-Shipping.so" />
+        <_EosFile Include="$(EosSdkPath)/SDK/Bin/libEOSSDK-LinuxArm64-Shipping.so" />
+        <_EosFile Include="$(EosSdkPath)/SDK/Bin/libEOSSDK-Mac-Shipping.dylib" />
+        <_EosFile Include="$(EosSdkPath)/ThirdPartyNotices/ThirdPartySoftwareNotice.txt" />
+    </ItemGroup>
+
+    <Target Name="_CheckEosSdkPath" BeforeTargets="BeforeBuild">
+        <Error Text="Set EosSdkPath to the directory of the EOS C# SDK that contains 'SDK' and 'ThirdPartyNotices'." Condition="!Exists('$(EosSdkPath)/SDK/Source')" />
+    </Target>
+
+    <Target Name="_UpdateEosSdk" AfterTargets="Build">
+        <Copy SourceFiles="@(IntermediateAssembly);@(_EosFile)" DestinationFolder="$(MSBuildProjectDirectory)" />
+    </Target>
+</Project>
